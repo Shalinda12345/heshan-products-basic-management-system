@@ -35,6 +35,8 @@ export const ACTIVITY_ACTIONS = {
     "product.update": { label: "Product updated", category: "master_data" },
     "customer.create": { label: "Customer added", category: "master_data" },
     "customer.update": { label: "Customer updated", category: "master_data" },
+    "customer.price_set": { label: "Special price set for product", category: "master_data", attention: true },
+    "customer.price_delete": { label: "Special price removed", category: "master_data", attention: true },
     "employee.create": { label: "Employee added", category: "master_data" },
     "employee.update": { label: "Employee updated", category: "master_data" },
     "expense_category.create": { label: "Expense category added", category: "master_data" },

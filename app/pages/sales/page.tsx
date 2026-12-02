@@ -33,7 +33,10 @@ export default function SalesPage() {
   const [productName, setProductName] = useState("");
   const [loading, setLoading] = useState<boolean>(true);
   const [customerName, setCustomerName] = useState("");
+  const [customerId, setCustomerId] = useState<number | null>(null);
   const [saleDate, setSaleDate] = useState("");
+  // Customer-specific selling prices: product_id -> selling_price
+  const [customerPrices, setCustomerPrices] = useState<Map<number, number>>(new Map());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { show: showAlert, alert } = useAlert();
   const [stockItems, setStockItems] = useState<StockItem[]>([]);
@@ -60,6 +63,29 @@ export default function SalesPage() {
 
     loadData();
   }, [showAlert]);
+
+  // Fetch customer-specific prices when customer selection changes
+  useEffect(() => {
+    async function loadCustomerPrices() {
+      if (!customerId) {
+        setCustomerPrices(new Map());
+        return;
+      }
+      try {
+        const res = await apiGet<{ product_id: number; selling_price: number }[]>(
+          `/api/customers/${customerId}/prices`
+        );
+        const pricesMap = new Map<number, number>();
+        res.forEach((p: { product_id: number; selling_price: number }) => {
+          pricesMap.set(p.product_id, p.selling_price);
+        });
+        setCustomerPrices(pricesMap);
+      } catch (error) {
+        setCustomerPrices(new Map());
+      }
+    }
+    loadCustomerPrices();
+  }, [customerId]);
 
   // While the product picker is open, keep its quantities current as other people sell or receive stock
   useLiveRefresh(fetchStock, 10000, isPopupOpen && !loading);
@@ -109,12 +135,16 @@ export default function SalesPage() {
       return;
     }
 
+    // Use customer-specific price if configured, otherwise fall back to the default price
+    const customerPrice = customerPrices.get(stock?.product_id ?? 0);
+    const finalSellingPrice = customerPrice !== undefined ? customerPrice : sellingPricePerProduct;
+
     const newItem: SaleItem = {
       product_id: stock?.product_id ?? 0,
       product_name: productName,
       quantity: quantityPerProduct,
-      selling_price: sellingPricePerProduct,
-      total: Math.round(quantityPerProduct * sellingPricePerProduct * 100) / 100,
+      selling_price: finalSellingPrice,
+      total: Math.round(quantityPerProduct * finalSellingPrice * 100) / 100,
     };
 
     setSaleItems((currentItems) => [...currentItems, newItem]);
@@ -143,6 +173,7 @@ export default function SalesPage() {
     try {
       // The server works out the line totals and the grand total itself
       const result = await apiSend<{ sale_id: number }>("/api/sales/save-sales", "POST", {
+        customer_id: customerId ?? undefined,
         customer_name: customerName,
         sale_date: saleDate,
         items: saleItems.map((item) => ({
@@ -156,6 +187,7 @@ export default function SalesPage() {
 
       setSaleItems([]);
       setCustomerName("");
+      setCustomerId(null);
       setSaleDate("");
 
       // Check the next sale against the new quantities
@@ -222,8 +254,9 @@ export default function SalesPage() {
                     value={productName}
                     onChange={(e) => {
                       setProductName(e.target.value);
-                      // Start from the product's usual selling price (it can still be changed)
-                      const price = stockItems.find((item) => item.product_name === e.target.value)?.unit_price;
+                      const selected = stockItems.find((item) => item.product_name === e.target.value);
+                      const customerPrice = selected ? customerPrices.get(selected.product_id) : undefined;
+                      const price = customerPrice !== undefined ? customerPrice : selected?.unit_price;
                       setSellingPricePerProduct(price && price > 0 ? price : 0);
                     }}
                     className="w-full px-4 py-3 border border-slate-800 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-900/30 bg-slate-900 text-white transition-all text-sm font-medium"
@@ -312,7 +345,10 @@ export default function SalesPage() {
             onRemoveItem={removeItem}
             customerName={customerName}
             saleDate={saleDate}
-            onCustomerChange={setCustomerName}
+            onCustomerChange={(name, id) => {
+              setCustomerName(name);
+              setCustomerId(id ?? null);
+            }}
             onSaleDateChange={setSaleDate}
           />
 
