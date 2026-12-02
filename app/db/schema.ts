@@ -199,3 +199,14 @@ export const activity_log = mysqlTable('activity_log', {
     index('activity_log_user_idx').on(table.user_id),
     index('activity_log_entity_idx').on(table.entity_type, table.entity_id),
 ])
+
+export const customer_product_prices = mysqlTable('customer_product_prices', {
+    id: serial('id').primaryKey(),
+    customer_id: int('customer_id').notNull(),
+    product_id: int('product_id').notNull(),
+    selling_price: double('selling_price', { precision: 10, scale: 2 }).notNull(),
+    updated_at: timestamp('updated_at').defaultNow().onUpdateNow(),
+}, (table) => [
+    uniqueIndex('customer_product_unique').on(table.customer_id, table.product_id),
+]);
+

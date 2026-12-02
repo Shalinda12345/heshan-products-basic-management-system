@@ -5,10 +5,16 @@ import { formatMoney } from "@/app/lib/format";
 import { useResource } from "@/app/lib/use-resource";
 
 interface SaleItem {
+  product_id?: number;
   product_name: string;
   quantity: number;
   selling_price: number;
   total: number;
+}
+
+interface Customer {
+  customer_id: number;
+  customer_name: string;
 }
 
 interface SalesInvoiceProps {
@@ -16,13 +22,8 @@ interface SalesInvoiceProps {
   onRemoveItem: (index: number) => void;
   customerName: string;
   saleDate: string;
-  onCustomerChange: (customerName: string) => void;
+  onCustomerChange: (customerName: string, customerId?: number) => void;
   onSaleDateChange: (saleDate: string) => void;
-}
-
-interface Customer {
-  customer_id: number;
-  customer_name: string;
 }
 
 // The invoice being built on the New Sale page: its date, customer and lines
@@ -71,7 +72,11 @@ export default function SalesInvoice({ items, onRemoveItem, customerName, saleDa
               <select
                 id="customer"
                 value={customerName}
-                onChange={(e) => onCustomerChange(e.target.value)}
+                onChange={(e) => {
+                  const name = e.target.value;
+                  const cust = (customers.data ?? []).find((c) => c.customer_name === name);
+                  onCustomerChange(name, cust?.customer_id);
+                }}
                 className="w-full px-4 py-3 border border-slate-800 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-900/30 bg-slate-900 text-white text-sm font-medium transition-all"
                 required
               >

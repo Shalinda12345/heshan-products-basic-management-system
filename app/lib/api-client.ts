@@ -37,15 +37,22 @@ export async function apiGet<T>(url: string, options: { background?: boolean; si
     return parse<T>(response, 'The data could not be loaded. Please try again.');
 }
 
-// POST/PATCH JSON and return the JSON answer
-export async function apiSend<T = { success: boolean; message?: string }>(url: string, method: 'POST' | 'PATCH', body: unknown = {}): Promise<T> {
+// POST/PATCH/DELETE JSON and return the JSON answer
+export async function apiSend<T = { success: boolean; message?: string }>(
+    url: string, 
+    method: 'POST' | 'PATCH' | 'DELETE', 
+    body: unknown = {}
+): Promise<T> {
     let response: Response;
     try {
-        response = await fetch(url, {
+        const init: RequestInit = {
             method,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
+        };
+        if (body && typeof body === 'object') {
+            init.body = JSON.stringify(body);
+        }
+        response = await fetch(url, init);
     } catch {
         throw new ApiError(NETWORK_MESSAGE, 0);
     }
