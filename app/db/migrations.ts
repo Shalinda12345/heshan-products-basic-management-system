@@ -354,6 +354,19 @@ const STEPS: { name: string; run: (sql: RunSql, log: Log) => Promise<void> }[] =
             )`);
         },
     },
+    {
+        name: "Customer product prices",
+        run: async (sql) => {
+            await sql(`CREATE TABLE IF NOT EXISTS customer_product_prices (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                customer_id INT NOT NULL,
+                product_id INT NOT NULL,
+                selling_price DOUBLE(10,2) NOT NULL,
+                updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                UNIQUE KEY customer_product_unique (customer_id, product_id)
+            )`);
+        },
+    },
 ];
 
 export async function runMigrations(conn: Connection, log: Log = () => undefined): Promise<void> {

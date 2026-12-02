@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ManageNavigation from '@/app/components/admin/manage-navigation';
 import { PageHeader, PageShell, Card, LoadingRows, TableMessage, tableClasses as t } from '@/app/components/ui/page-shell';
 import { Button, Field, Toggle, filterClass, inputClass } from '@/app/components/ui/form';
@@ -21,6 +21,19 @@ interface Customer {
     last_purchase: string | null;
 }
 
+interface Product {
+    product_id: number;
+    product_name: string;
+    unit_price: number | null;
+}
+
+interface CustomerPrice {
+    id: number;
+    customer_id: number;
+    product_id: number;
+    selling_price: number;
+}
+
 interface FormState {
     customer_name: string;
     phone: string;
@@ -31,9 +44,14 @@ const EMPTY: FormState = { customer_name: '', phone: '', address: '' };
 
 export default function CustomersAdminPage() {
     const customers = useResource<Customer[]>('/api/customers?with_activity=1');
+    const products = useResource<Product[]>('/api/products');
     const [search, setSearch] = useState('');
     const [showInactive, setShowInactive] = useState(false);
     const [editing, setEditing] = useState<Customer | 'new' | null>(null);
+    const [pricingCustomer, setPricingCustomer] = useState<Customer | null>(null);
+    const [customerPrices, setCustomerPrices] = useState<CustomerPrice[]>([]);
+    const [selectedProduct, setSelectedProduct] = useState<string>('');
+    const [customPrice, setCustomPrice] = useState<string>('');
     const [form, setForm] = useState<FormState>(EMPTY);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
@@ -49,6 +67,21 @@ export default function CustomersAdminPage() {
         setEditing(customer);
     };
 
+    const openPricing = async (customer: Customer) => {
+        setPricingCustomer(customer);
+        setSelectedProduct('');
+        setCustomPrice('');
+        try {
+            const res = await fetch(`/api/customers/${customer.customer_id}/prices`);
+            if (res.ok) {
+                const data = await res.json();
+                setCustomerPrices(data);
+            }
+        } catch {
+            setCustomerPrices([]);
+        }
+    };
+
     const save = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -57,7 +90,7 @@ export default function CustomersAdminPage() {
             if (editing === 'new') {
                 await apiSend('/api/customers', 'POST', form);
                 setNotice({ tone: 'success', text: `Added "${form.customer_name.trim()}". They can now be chosen on invoices.` });
-            } else if (editing) {
+            } else if (editing && typeof editing !== 'string') {
                 await apiSend(`/api/customers/${editing.customer_id}`, 'PATCH', form);
                 setNotice({ tone: 'success', text: `Saved "${form.customer_name.trim()}".` });
             }
@@ -80,11 +113,45 @@ export default function CustomersAdminPage() {
         }
     };
 
+    const handleSavePrice = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!pricingCustomer || !selectedProduct) return;
+        try {
+            await apiSend(`/api/customers/${pricingCustomer.customer_id}/prices`, 'PATCH', {
+                product_id: Number(selectedProduct),
+                selling_price: Number(customPrice),
+            });
+            setNotice({ tone: 'success', text: 'Saved custom product price.' });
+            setSelectedProduct('');
+            setCustomPrice('');
+            const res = await fetch(`/api/customers/${pricingCustomer.customer_id}/prices`);
+            if (res.ok) {
+                setCustomerPrices(await res.json());
+            }
+        } catch (error) {
+            setNotice({ tone: 'error', text: errorMessage(error) });
+        }
+    };
+
+    const handleDeletePrice = async (product_id: number) => {
+        if (!pricingCustomer) return;
+        try {
+            await apiSend(`/api/customers/${pricingCustomer.customer_id}/prices?product_id=${product_id}`, 'DELETE');
+            setNotice({ tone: 'success', text: 'Removed custom product price.' });
+            const res = await fetch(`/api/customers/${pricingCustomer.customer_id}/prices`);
+            if (res.ok) {
+                setCustomerPrices(await res.json());
+            }
+        } catch (error) {
+            setNotice({ tone: 'error', text: errorMessage(error) });
+        }
+    };
+
     return (
         <PageShell nav={<ManageNavigation />}>
             <PageHeader
                 title="Customers"
-                description="Who you invoice. Inactive customers can't be invoiced but keep their sales history."
+                description="Who you invoice. Configure customer-specific product selling prices."
                 actions={<Button onClick={() => open('new')}>+ Add customer</Button>}
             />
 
@@ -126,6 +193,7 @@ export default function CustomersAdminPage() {
                                     <td className={`${t.td} whitespace-nowrap`}>{c.last_purchase ? formatDate(c.last_purchase) : <span className="text-slate-600">Never</span>}</td>
                                     <td className={t.td}><ActiveBadge active={c.is_active} /></td>
                                     <td className={`${t.td} text-right whitespace-nowrap`}>
+                                        <Button variant="ghost" size="sm" onClick={() => openPricing(c)}>Prices</Button>
                                         <Button variant="ghost" size="sm" onClick={() => open(c)}>Edit</Button>
                                         <Button variant="ghost" size="sm" onClick={() => setActive(c, !c.is_active)}>{c.is_active ? 'Deactivate' : 'Activate'}</Button>
                                     </td>
@@ -136,6 +204,7 @@ export default function CustomersAdminPage() {
                 </div>
             </Card>
 
+            {/* Customer Add/Edit Modal */}
             <Modal
                 open={editing !== null}
                 title={editing === 'new' ? 'Add customer' : 'Edit customer'}
@@ -148,18 +217,101 @@ export default function CustomersAdminPage() {
                     </>
                 }
             >
-                <form id="customer-form" onSubmit={save} className="space-y-4">
-                    {formError && <Notice tone="error">{formError}</Notice>}
-                    <Field label="Customer name">
-                        {(id) => <input id={id} className={inputClass} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} required maxLength={255} />}
-                    </Field>
-                    <Field label="Phone" hint="Optional">
-                        {(id) => <input id={id} type="tel" className={inputClass} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={50} />}
-                    </Field>
-                    <Field label="Address" hint="Optional">
-                        {(id) => <input id={id} className={inputClass} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} maxLength={255} />}
-                    </Field>
-                </form>
+                {editing !== null && (
+                    <form id="customer-form" onSubmit={save} className="space-y-4">
+                        {formError && <Notice tone="error">{formError}</Notice>}
+                        <Field label="Customer name">
+                            {(id) => <input id={id} className={inputClass} value={form.customer_name} onChange={(e) => setForm({ ...form, customer_name: e.target.value })} required maxLength={255} />}
+                        </Field>
+                        <Field label="Phone" hint="Optional">
+                            {(id) => <input id={id} type="tel" className={inputClass} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} maxLength={50} />}
+                        </Field>
+                        <Field label="Address" hint="Optional">
+                            {(id) => <input id={id} className={inputClass} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} maxLength={255} />}
+                        </Field>
+                    </form>
+                )}
+            </Modal>
+
+            {/* Pricing Modal */}
+            <Modal
+                open={pricingCustomer !== null}
+                title={`Product Prices for ${pricingCustomer?.customer_name ?? ''}`}
+                description="Set specific selling prices for products when selling to this customer. If not set, the default product price is used."
+                onClose={() => setPricingCustomer(null)}
+            >
+                {pricingCustomer !== null && (
+                    <div className="space-y-6">
+                        <form onSubmit={handleSavePrice} className="flex gap-2 items-end">
+                            <div className="flex-1">
+                                <label className="block text-xs font-medium text-slate-400 mb-1">Product</label>
+                                <select 
+                                    className={inputClass}
+                                    value={selectedProduct}
+                                    onChange={(e) => {
+                                        setSelectedProduct(e.target.value);
+                                        const p = (products.data ?? []).find(prod => String(prod.product_id) === e.target.value);
+                                        if (p && p.unit_price !== null) {
+                                            setCustomPrice(String(p.unit_price));
+                                        }
+                                    }}
+                                    required
+                                >
+                                    <option value="">Select product...</option>
+                                    {(products.data ?? []).map(p => (
+                                        <option key={p.product_id} value={p.product_id}>
+                                            {p.product_name} {p.unit_price !== null ? `(Default: Rs. ${p.unit_price})` : ''}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="w-36">
+                                <label className="block text-xs font-medium text-slate-400 mb-1">Custom Price (Rs.)</label>
+                                <input 
+                                    type="number" 
+                                    step="0.01" 
+                                    className={inputClass} 
+                                    value={customPrice} 
+                                    onChange={(e) => setCustomPrice(e.target.value)} 
+                                    placeholder="0.00"
+                                    required 
+                                />
+                            </div>
+                            <Button type="submit">Set Price</Button>
+                        </form>
+
+                        <div className="border-t border-slate-700 pt-4">
+                            <h4 className="text-sm font-semibold mb-3">Configured Prices</h4>
+                            {customerPrices.length === 0 ? (
+                                <p className="text-sm text-slate-400">No custom prices configured for this customer. Default product prices will be used.</p>
+                            ) : (
+                                <table className="w-full text-sm">
+                                    <thead>
+                                        <tr className="border-b border-slate-700 text-slate-400 text-left">
+                                            <th className="pb-2">Product</th>
+                                            <th className="pb-2 text-right">Selling Price (Rs.)</th>
+                                            <th className="pb-2 text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {customerPrices.map(cp => {
+                                            const p = (products.data ?? []).find(prod => prod.product_id === cp.product_id);
+                                            return (
+                                                <tr key={cp.id} className="border-b border-slate-800">
+                                                    <td className="py-2">{p?.product_name ?? `Product #${cp.product_id}`}</td>
+                                                    <td className="py-2 text-right">{formatAmount(cp.selling_price)}</td>
+                                                    <td className="py-2 text-right">
+                                                        <Button variant="ghost" size="sm" onClick={() => handleDeletePrice(cp.product_id)}>Remove</Button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            )}
+                        </div>
+                    </div>
+                )}
             </Modal>
         </PageShell>
     );
