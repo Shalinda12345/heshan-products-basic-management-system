@@ -3,13 +3,22 @@
 import React from "react";
 import { formatMoney } from "@/app/lib/format";
 import { useResource } from "@/app/lib/use-resource";
+import type { AlertVariant } from "@/app/components/ui/custom-alert";
 
-interface SaleItem {
+export interface SaleItem {
   product_id?: number;
   product_name: string;
   quantity: number;
   selling_price: number;
   total: number;
+}
+
+interface StockItem {
+  product_id: number;
+  product_name: string;
+  quantity: number;
+  unit_price: number | null;
+  is_active: boolean;
 }
 
 interface Customer {
@@ -19,172 +28,229 @@ interface Customer {
 
 interface SalesInvoiceProps {
   items: SaleItem[];
+  onAddItem: (item: SaleItem) => void;
   onRemoveItem: (index: number) => void;
+  onShowAlert: (variant: AlertVariant, title: string, message: string) => void;
   customerName: string;
   saleDate: string;
   onCustomerChange: (customerName: string, customerId?: number) => void;
   onSaleDateChange: (saleDate: string) => void;
+  stockItems: StockItem[];
+  customerPrices: Map<number, number>;
 }
 
-// The invoice being built on the New Sale page: its date, customer and lines
-export default function SalesInvoice({ items, onRemoveItem, customerName, saleDate, onCustomerChange, onSaleDateChange }: SalesInvoiceProps) {
+export default function SalesInvoice({
+  items,
+  onAddItem,
+  onRemoveItem,
+  onShowAlert,
+  customerName,
+  saleDate,
+  onCustomerChange,
+  onSaleDateChange,
+  stockItems,
+  customerPrices,
+}: SalesInvoiceProps) {
   const customers = useResource<Customer[]>("/api/customers");
+  
+  // Local state for the inline row being added
+  const [selectedProduct, setSelectedProduct] = React.useState("");
+  const [quantity, setQuantity] = React.useState<number>(1);
+  const [unitPrice, setUnitPrice] = React.useState<number>(0);
+
   const grandTotal = items.reduce((sum, item) => sum + item.total, 0);
 
+  const handleProductSelect = (productName: string) => {
+    setSelectedProduct(productName);
+    const stock = stockItems.find((s) => s.product_name === productName);
+    if (stock) {
+      const custPrice = customerPrices.get(stock.product_id);
+      setUnitPrice(custPrice !== undefined ? custPrice : (stock.unit_price ?? 0));
+    } else {
+      setUnitPrice(0);
+    }
+  };
+
+  const handleAddInlineRow = () => {
+    if (!selectedProduct || quantity <= 0 || unitPrice <= 0) return;
+    
+    // Prevent adding the same product twice
+    const productExists = items.some((item) => item.product_name === selectedProduct);
+    if (productExists) {
+      onShowAlert('warning', 'Product Already Added', `"${selectedProduct}" is already in this invoice. Remove it first if you want to update the quantity.`);
+      return;
+    }
+    
+    const stock = stockItems.find((s) => s.product_name === selectedProduct);
+    
+    onAddItem({
+      product_id: stock?.product_id,
+      product_name: selectedProduct,
+      quantity,
+      selling_price: unitPrice,
+      total: Math.round(quantity * unitPrice * 100) / 100,
+    });
+
+    // Reset inline row
+    setSelectedProduct("");
+    setQuantity(1);
+    setUnitPrice(0);
+  };
+
   return (
-    <div className="space-y-8">
-      {/* Invoice Form Card Details */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-200 mb-5 flex items-center gap-2">
-          <svg className="w-5.5 h-5.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>Invoice Details</span>
-        </h2>
+    <div className="space-y-4 max-w-5xl mx-auto">
+      {/* Top Bar: Customer & Date (Compact & Single View) */}
+      <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div>
+          <label htmlFor="customer" className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            Customer <span className="text-rose-400">*</span>
+          </label>
+          {customers.loading ? (
+            <div className="py-2 px-3 bg-slate-950 border border-slate-800 rounded-lg text-slate-400 text-xs">Loading…</div>
+          ) : (
+            <select
+              id="customer"
+              value={customerName}
+              onChange={(e) => {
+                const name = e.target.value;
+                const cust = (customers.data ?? []).find((c) => c.customer_name === name);
+                onCustomerChange(name, cust?.customer_id);
+              }}
+              className="w-full px-3 py-2 border border-slate-700 rounded-lg bg-slate-950 text-white text-xs font-semibold focus:outline-none focus:border-indigo-500"
+              required
+            >
+              <option value="">— Select Customer —</option>
+              {(customers.data ?? []).map((c) => (
+                <option key={c.customer_id} value={c.customer_name}>
+                  {c.customer_name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Date Input */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
-              Invoice Date
-            </label>
-            <div className="relative">
-              <input
-                type="date"
-                value={saleDate}
-                onChange={(e) => onSaleDateChange(e.target.value)}
-                className="w-full px-4 py-3 border border-slate-800 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-900/30 bg-slate-900 text-white text-sm font-medium transition-all"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Customer Select */}
-          <div>
-            <label htmlFor="customer" className="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
-              Select Customer
-            </label>
-            {customers.loading ? (
-              <div className="flex items-center justify-center py-3 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 rounded-xl text-slate-400 text-sm animate-pulse">
-                Loading customers...
-              </div>
-            ) : (
-              <select
-                id="customer"
-                value={customerName}
-                onChange={(e) => {
-                  const name = e.target.value;
-                  const cust = (customers.data ?? []).find((c) => c.customer_name === name);
-                  onCustomerChange(name, cust?.customer_id);
-                }}
-                className="w-full px-4 py-3 border border-slate-800 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-900/30 bg-slate-900 text-white text-sm font-medium transition-all"
-                required
-              >
-                <option value="">Choose a customer</option>
-                {(customers.data ?? []).map((customer) => (
-                  <option key={customer.customer_id} value={customer.customer_name}>
-                    {customer.customer_name}
-                  </option>
-                ))}
-              </select>
-            )}
-            {customers.error && <p className="mt-1.5 text-xs font-medium text-rose-400">{customers.error}</p>}
-          </div>
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            Invoice Date <span className="text-rose-400">*</span>
+          </label>
+          <input
+            type="date"
+            value={saleDate}
+            onChange={(e) => onSaleDateChange(e.target.value)}
+            className="w-full px-3 py-2 border border-slate-700 rounded-lg bg-slate-950 text-white text-xs font-semibold focus:outline-none focus:border-indigo-500"
+            required
+          />
         </div>
       </div>
 
-      {/* Invoice Line Items */}
-      <div>
-        <h3 className="text-lg font-bold text-slate-200 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-          </svg>
-          <span>Line Items</span>
-        </h3>
+      {/* Table Section with Inline Row Addition */}
+      <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-sm">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Invoice Items</h3>
+          <span className="text-xs font-mono text-indigo-400 font-semibold">{items.length} items added</span>
+        </div>
 
-        <div className="overflow-hidden rounded-xl border border-slate-800 shadow-sm bg-slate-900">
-          <table className="w-full text-sm text-left border-collapse">
+        <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+          <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="bg-slate-950/40 text-slate-400 uppercase text-xs font-bold tracking-wider border-b border-slate-800">
-                <th className="py-4 px-5 text-center w-12">#</th>
-                <th className="py-4 px-5">Description</th>
-                <th className="py-4 px-5 text-right w-24">Qty</th>
-                <th className="py-4 px-5 text-right w-36">Unit Price</th>
-                <th className="py-4 px-5 text-right w-40">Amount</th>
-                <th className="py-4 px-5 text-center w-28">Actions</th>
+              <tr className="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-slate-800">
+                <th className="py-2.5 px-3 text-center w-10">#</th>
+                <th className="py-2.5 px-3">Product Name</th>
+                <th className="py-2.5 px-3 text-right w-20">Qty</th>
+                <th className="py-2.5 px-3 text-right w-28">Unit Price</th>
+                <th className="py-2.5 px-3 text-right w-28">Total</th>
+                <th className="py-2.5 px-3 text-center w-20">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
-              {items.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-16 px-5 text-center">
-                    <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-4">
-                      <div className="p-4 bg-slate-900 rounded-full border border-slate-800">
-                        <svg className="w-8 h-8 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 className="text-slate-200 font-bold text-base">Invoice is empty</h4>
-                        <p className="text-slate-400 text-xs mt-1">
-                          Begin compiling this statement by selecting &quot;Add Invoice Item&quot; at the top.
-                        </p>
-                      </div>
-                    </div>
+            <tbody className="divide-y divide-slate-800/60">
+              {items.map((item, index) => (
+                <tr key={`${item.product_name}-${index}`} className="hover:bg-slate-900/40 text-slate-200">
+                  <td className="py-2 px-3 text-center text-slate-500 font-mono">{index + 1}</td>
+                  <td className="py-2 px-3 font-semibold text-white">{item.product_name}</td>
+                  <td className="py-2 px-3 text-right font-mono font-bold text-indigo-300">{item.quantity}</td>
+                  <td className="py-2 px-3 text-right font-mono text-slate-400">{formatMoney(item.selling_price)}</td>
+                  <td className="py-2 px-3 text-right font-mono font-bold text-emerald-400">{formatMoney(item.total)}</td>
+                  <td className="py-2 px-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => onRemoveItem(index)}
+                      className="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded text-[11px] font-semibold transition-all cursor-pointer"
+                    >
+                      Delete
+                    </button>
                   </td>
                 </tr>
-              ) : (
-                items.map((item, index) => (
-                  <tr
-                    key={`${item.product_name}-${index}`}
-                    className="hover:bg-slate-800/40 transition-colors duration-150 text-slate-300"
+              ))}
+
+              {/* Inline Row Addition Row */}
+              <tr className="bg-indigo-950/20 border-t-2 border-indigo-500/30">
+                <td className="py-2.5 px-3 text-center text-indigo-400 font-bold">+</td>
+                <td className="py-2.5 px-3">
+                  <select
+                    value={selectedProduct}
+                    onChange={(e) => handleProductSelect(e.target.value)}
+                    className="w-full px-2.5 py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-xs font-medium focus:outline-none focus:border-indigo-400 cursor-pointer"
                   >
-                    <td className="py-4 px-5 text-center text-slate-500 font-mono text-xs">{index + 1}</td>
-                    <td className="py-4 px-5 font-semibold text-white">{item.product_name}</td>
-                    <td className="py-4 px-5 text-right font-mono font-medium">{item.quantity}</td>
-                    <td className="py-4 px-5 text-right font-mono text-slate-300">
-                      {formatMoney(item.selling_price)}
-                    </td>
-                    <td className="py-4 px-5 text-right font-mono font-bold text-white">
-                      {formatMoney(item.total)}
-                    </td>
-                    <td className="py-4 px-5 text-center">
-                      <button
-                        type="button"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-red-950/20 text-red-400 hover:text-red-300 rounded-lg text-xs font-bold transition-all"
-                        onClick={() => onRemoveItem(index)}
-                      >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                        <span>Remove</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
+                    <option value="">— Select product to add —</option>
+                    {stockItems.map((p) => (
+                      <option key={p.product_id} value={p.product_name} disabled={p.quantity <= 0}>
+                        {p.product_name} ({p.quantity > 0 ? `${p.quantity} avail` : 'out'})
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="py-2.5 px-3 text-right">
+                  <input
+                    type="number"
+                    value={quantity > 0 ? quantity : ''}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    min="1"
+                    className="w-full px-2 py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-xs font-mono text-right font-bold focus:outline-none"
+                    placeholder="1"
+                  />
+                </td>
+                <td className="py-2.5 px-3 text-right">
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={unitPrice > 0 ? unitPrice : ''}
+                    onChange={(e) => setUnitPrice(Number(e.target.value))}
+                    min="0.01"
+                    className="w-full px-2 py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-xs font-mono text-right font-bold focus:outline-none"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td className="py-2.5 px-3 text-right font-mono text-xs font-bold text-slate-300">
+                  {formatMoney(quantity * unitPrice)}
+                </td>
+                <td className="py-2.5 px-3 text-center">
+                  <button
+                    type="button"
+                    onClick={handleAddInlineRow}
+                    disabled={!selectedProduct || quantity <= 0 || unitPrice <= 0}
+                    className="w-full px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1"
+                  >
+                    <span>+ Add</span>
+                  </button>
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Grand Total Section */}
-      {items.length > 0 && (
-        <div className="bg-gradient-to-r from-slate-900/60 to-indigo-950/20 rounded-2xl p-6 border border-indigo-950/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
-          <div>
-            <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Summary</span>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1 font-medium">
-              Invoice contains {items.length} unique line {items.length === 1 ? 'item' : 'items'}
-            </p>
-          </div>
-          <div className="text-right">
-            <span className="text-slate-400 text-xs font-bold uppercase tracking-wider block mb-1">Grand Total</span>
-            <p className="text-3xl font-extrabold text-transparent bg-gradient-to-r from-indigo-400 to-sky-400 bg-clip-text">
-              {formatMoney(grandTotal)}
-            </p>
-          </div>
+      {/* Summary Footer */}
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between shadow-sm">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Grand Total Due</span>
+          <p className="text-xs text-slate-400">Includes all added line items</p>
         </div>
-      )}
+        <div className="text-right">
+          <p className="text-2xl font-black text-transparent bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text font-mono">
+            {formatMoney(grandTotal)}
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
