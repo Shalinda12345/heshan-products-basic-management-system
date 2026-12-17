@@ -43,7 +43,7 @@ const ENTITY_LABELS: Record<string, string> = {
 };
 
 function DetailsView({ details }: { details: unknown }) {
-    if (!details || typeof details !== 'object') return <p className="text-slate-500">No further details.</p>;
+    if (!details || typeof details !== 'object') return <p className="text-slate-400">No further details.</p>;
     const record = details as Record<string, unknown>;
     const changes = record.changes as Record<string, { from: unknown; to: unknown }> | undefined;
     const show = (value: unknown) => (value === null || value === undefined || value === '' ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value));
@@ -53,7 +53,7 @@ function DetailsView({ details }: { details: unknown }) {
             {changes && Object.keys(changes).length > 0 && (
                 <table className="w-full max-w-2xl text-xs">
                     <thead>
-                        <tr className="text-left text-slate-500 uppercase tracking-wider">
+                        <tr className="text-left text-slate-400 uppercase tracking-wider">
                             <th className="py-1.5 pr-4 font-bold">Field</th>
                             <th className="py-1.5 pr-4 font-bold">Before</th>
                             <th className="py-1.5 font-bold">After</th>
@@ -73,7 +73,7 @@ function DetailsView({ details }: { details: unknown }) {
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs">
                 {Object.entries(record).filter(([key]) => key !== 'changes').map(([key, value]) => (
                     <React.Fragment key={key}>
-                        <dt className="font-mono text-slate-500">{key}</dt>
+                        <dt className="font-mono text-slate-400">{key}</dt>
                         <dd className="text-slate-300 break-words">{Array.isArray(value)
                             ? value.map((item, i) => <span key={i} className="block">{show(item)}</span>)
                             : show(value)}</dd>
@@ -133,7 +133,7 @@ export default function ActivityLogPage() {
             {/* Filters: one row above everything they scope */}
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter the activity log">
                 <input type="date" aria-label="From date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} className={filterClass} />
-                <span className="text-xs text-slate-500">to</span>
+                <span className="text-xs text-slate-400">to</span>
                 <input type="date" aria-label="To date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} className={filterClass} />
                 <select aria-label="Who" value={userId} onChange={(e) => update(setUserId)(e.target.value)} className={filterClass}>
                     <option value="">Everyone</option>
@@ -176,12 +176,12 @@ export default function ActivityLogPage() {
                                             <td className={`${t.td} whitespace-nowrap text-slate-400 font-mono text-xs`}>{formatDateTime(row.occurred_at)}</td>
                                             <td className={`${t.td} whitespace-nowrap`}>
                                                 <p className="font-semibold text-slate-100">{row.user_name ?? row.username ?? 'Unknown'}</p>
-                                                {row.username && <p className="text-xs font-mono text-slate-500">{row.username}</p>}
+                                                {row.username && <p className="text-xs font-mono text-slate-400">{row.username}</p>}
                                             </td>
                                             <td className={`${t.td} whitespace-nowrap`}>
                                                 <Badge tone={attentionRow ? 'amber' : 'gray'}>{attentionRow ? '⚑ ' : ''}{row.action_label}</Badge>
                                                 {row.entity_type && (
-                                                    <p className="mt-1 text-xs text-slate-500">{ENTITY_LABELS[row.entity_type] ?? row.entity_type} #{row.entity_id}</p>
+                                                    <p className="mt-1 text-xs text-slate-400">{ENTITY_LABELS[row.entity_type] ?? row.entity_type} #{row.entity_id}</p>
                                                 )}
                                             </td>
                                             <td className={`${t.td} text-slate-200 min-w-[18rem]`}>{row.summary}</td>
@@ -195,7 +195,7 @@ export default function ActivityLogPage() {
                                             <tr className="bg-slate-950/40">
                                                 <td colSpan={5} className="px-6 py-4">
                                                     <DetailsView details={row.details} />
-                                                    <p className="mt-3 text-[11px] text-slate-500">
+                                                    <p className="mt-3 text-[11px] text-slate-400">
                                                         {row.ip_address ? `From ${row.ip_address}` : 'Address not recorded'}{row.user_agent ? ` · ${row.user_agent}` : ''}
                                                     </p>
                                                 </td>

@@ -56,7 +56,7 @@ export default function ExpenseReport({ title, description, period, totalLabel, 
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between section-divider pb-6 gap-4">
                     <div>
                         <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{title}</h1>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                        <p className="text-sm text-slate-400 dark:text-slate-400 mt-2">
                             {description} <span className="font-semibold text-rose-400">{period}</span>.
                         </p>
                     </div>
@@ -68,7 +68,7 @@ export default function ExpenseReport({ title, description, period, totalLabel, 
                                 {icon}
                             </div>
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{totalLabel}</p>
+                                <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">{totalLabel}</p>
                                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Rs.{formatAmount(totalExpense)}</p>
                             </div>
                         </div>
@@ -103,17 +103,17 @@ export default function ExpenseReport({ title, description, period, totalLabel, 
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-24 space-y-4">
                             <div className="w-10 h-10 border-4 border-rose-600 border-t-transparent rounded-full animate-spin"></div>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading expenses...</p>
+                            <p className="text-sm text-slate-400 dark:text-slate-400 font-medium">Loading expenses...</p>
                         </div>
                     ) : error ? (
                         <div className="p-6">
                             <Notice tone="error" title="The expenses could not be loaded">{error}</Notice>
                         </div>
                     ) : filteredExpenses.length === 0 ? (
-                        <div className="text-center py-20 text-slate-400 dark:text-slate-500">
+                        <div className="text-center py-20 text-slate-400 dark:text-slate-400">
                             <span className="text-5xl block mb-4">📭</span>
                             <p className="text-base font-semibold">{emptyText}</p>
-                            {searchQuery && <p className="text-xs text-slate-500 mt-1">Try modifying your search criteria.</p>}
+                            {searchQuery && <p className="text-xs text-slate-400 mt-1">Try modifying your search criteria.</p>}
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
@@ -140,7 +140,7 @@ export default function ExpenseReport({ title, description, period, totalLabel, 
                                             <td className="px-6 py-4 text-right font-mono text-slate-400 text-xs">
                                                 {expense.quantity > 1 && `${expense.quantity} × `}Rs.{formatAmount(expense.per_expense_amount)}
                                             </td>
-                                            <td className="px-6 py-4 text-slate-500 dark:text-slate-400">{formatDate(isoDateFromDb(expense.expense_date))}</td>
+                                            <td className="px-6 py-4 text-slate-400 dark:text-slate-400">{formatDate(isoDateFromDb(expense.expense_date))}</td>
                                             <td className="px-6 py-4 text-right font-mono font-bold text-rose-600 dark:text-rose-400">
                                                 Rs.{formatAmount(expense.total)}
                                             </td>

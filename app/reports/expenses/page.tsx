@@ -93,7 +93,7 @@ export default function ExpensesReportPage() {
                                             <td className={`${t.num} font-bold text-white`}>{formatAmount(c.total)}</td>
                                             <td className={t.num}>{c.count}</td>
                                             <td className={t.num}>{formatPercent(c.share)}</td>
-                                            <td className={`${t.num} text-slate-500`}>{formatAmount(c.prev_total)}</td>
+                                            <td className={`${t.num} text-slate-400`}>{formatAmount(c.prev_total)}</td>
                                             <td className={`${t.td} text-right`}><ChangeIndicator change={c.change} upIsGood={false} /></td>
                                         </tr>
                                     ))}
@@ -119,7 +119,7 @@ export default function ExpensesReportPage() {
                                         {data.employees.map((e) => (
                                             <tr key={e.employee_name} className={t.row}>
                                                 <td className={`${t.td} font-semibold text-white`}>{e.employee_name}</td>
-                                                {salaryCategories.map((c) => <td key={c} className={t.num}>{e.by_category[c] ? formatAmount(e.by_category[c]) : <span className="text-slate-600">—</span>}</td>)}
+                                                {salaryCategories.map((c) => <td key={c} className={t.num}>{e.by_category[c] ? formatAmount(e.by_category[c]) : <span className="text-slate-400">—</span>}</td>)}
                                                 <td className={`${t.num} font-bold text-white`}>{formatAmount(e.total)}</td>
                                             </tr>
                                         ))}

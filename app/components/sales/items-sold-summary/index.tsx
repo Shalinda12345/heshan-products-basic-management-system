@@ -197,7 +197,7 @@ export default function ItemsSoldSummary({
                                 onChange={(e) => setCustomStartDate(e.target.value)}
                                 className="px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs font-medium focus:outline-none focus:border-blue-500"
                             />
-                            <span className="text-slate-500 text-xs">to</span>
+                            <span className="text-slate-400 text-xs">to</span>
                             <input
                                 type="date"
                                 value={customEndDate}
@@ -237,7 +237,7 @@ export default function ItemsSoldSummary({
                     <p className="text-2xl sm:text-3xl font-extrabold text-white">
                         {loading ? '...' : summary.totalUnitsSold.toLocaleString()}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-1">Total items dispatched</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Total items dispatched</p>
                 </div>
 
                 {/* Total Items Revenue */}
@@ -249,7 +249,7 @@ export default function ItemsSoldSummary({
                     <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono">
                         {loading ? '...' : `Rs.${summary.totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-1">Cumulative sales value</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Cumulative sales value</p>
                 </div>
 
                 {/* Unique Products Sold */}
@@ -261,7 +261,7 @@ export default function ItemsSoldSummary({
                     <p className="text-2xl sm:text-3xl font-extrabold text-indigo-300">
                         {loading ? '...' : summary.totalProducts}
                     </p>
-                    <p className="text-[11px] text-slate-500 mt-1">Distinct catalog items</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Distinct catalog items</p>
                 </div>
 
                 {/* Top Selling Product */}
@@ -308,6 +308,7 @@ export default function ItemsSoldSummary({
                 <div className="flex items-center gap-2 self-end sm:self-auto">
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400 whitespace-nowrap">Sort By:</span>
                     <select
+                        aria-label="Sort by"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as SortKey)}
                         className="bg-slate-900 border border-slate-700 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:border-blue-500 cursor-pointer"
@@ -335,9 +336,9 @@ export default function ItemsSoldSummary({
                         <span className="text-5xl block mb-3">📦</span>
                         <p className="text-base font-semibold text-slate-300">No items sold during this timeframe.</p>
                         {searchQuery ? (
-                            <p className="text-xs text-slate-500 mt-1">No items match &quot;{searchQuery}&quot;.</p>
+                            <p className="text-xs text-slate-400 mt-1">No items match &quot;{searchQuery}&quot;.</p>
                         ) : (
-                            <p className="text-xs text-slate-500 mt-1">Items sold in transactions will appear here automatically.</p>
+                            <p className="text-xs text-slate-400 mt-1">Items sold in transactions will appear here automatically.</p>
                         )}
                     </div>
                 ) : (
@@ -374,7 +375,7 @@ export default function ItemsSoldSummary({
                                                     <span className="font-bold text-white text-base group-hover:text-blue-400 transition-colors">
                                                         {item.product_name}
                                                     </span>
-                                                    <span className="text-[11px] text-slate-500">
+                                                    <span className="text-[11px] text-slate-400">
                                                         Appeared in {item.orders_count} invoice{item.orders_count !== 1 ? 's' : ''}
                                                     </span>
                                                 </div>
@@ -423,7 +424,7 @@ export default function ItemsSoldSummary({
                                     <td className="px-6 py-4 text-right font-mono text-blue-400 text-lg">
                                         {filteredAndSortedItems.reduce((sum, i) => sum + i.quantity, 0).toLocaleString()}
                                     </td>
-                                    <td className="px-6 py-4 text-xs text-slate-500">100% of timeframe</td>
+                                    <td className="px-6 py-4 text-xs text-slate-400">100% of timeframe</td>
                                     <td className="px-6 py-4"></td>
                                     <td className="px-6 py-4 text-right font-mono text-emerald-400 text-lg">
                                         Rs.{filteredAndSortedItems.reduce((sum, i) => sum + i.revenue, 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}

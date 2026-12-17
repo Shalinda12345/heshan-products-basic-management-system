@@ -31,7 +31,7 @@ export async function connectTestDb(url = testDatabaseUrl()) {
 
 export const TABLES = [
     "users", "products", "customers", "sales", "sale_items", "expenses_list", "expenses", "stocks", "employees",
-    "returns", "stock_movements", "activity_log",
+    "returns", "stock_movements", "activity_log", "customer_product_prices",
 ];
 
 // Creates a test database (if needed) on the test server and returns its URL

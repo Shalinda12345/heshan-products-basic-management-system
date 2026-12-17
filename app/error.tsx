@@ -18,7 +18,7 @@ export default function PageError({ error, unstable_retry }: { error: Error & { 
                     <p className="mt-3 text-sm text-slate-400">
                         Try again. If it keeps happening, note the time and what you were doing, and tell the administrator.
                     </p>
-                    {error.digest && <p className="mt-2 font-mono text-xs text-slate-500">Reference: {error.digest}</p>}
+                    {error.digest && <p className="mt-2 font-mono text-xs text-slate-400">Reference: {error.digest}</p>}
                     <button
                         type="button"
                         onClick={() => unstable_retry()}

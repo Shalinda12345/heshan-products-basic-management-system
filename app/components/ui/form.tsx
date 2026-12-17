@@ -33,7 +33,7 @@ export function Field({ label, hint, error, children }: {
         <div>
             <label htmlFor={id} className={labelClass}>{label}</label>
             {children(id)}
-            {error ? <p className="mt-1.5 text-xs font-medium text-rose-400">{error}</p> : hint ? <p className="mt-1.5 text-xs text-slate-500">{hint}</p> : null}
+            {error ? <p className="mt-1.5 text-xs font-medium text-rose-400">{error}</p> : hint ? <p className="mt-1.5 text-xs text-slate-400">{hint}</p> : null}
         </div>
     );
 }

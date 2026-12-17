@@ -1,6 +1,6 @@
 import { SESSION_COOKIE } from "@/app/lib/session";
 import { TEST_PASSWORD, query, sessionTokenFor } from "../helpers/test-db";
-import { expect, mainNav, signIn, test } from "./fixtures";
+import { expect, mainNav, openMainMenu, signIn, test } from "./fixtures";
 
 test.use({ user: null });
 
@@ -24,6 +24,7 @@ test.describe("authentication", () => {
         await signIn(page, "admin", TEST_PASSWORD);
         await expect(page).toHaveURL(/\/$/);
         await expect(page.getByRole("heading", { name: "Business Intelligence" })).toBeVisible();
+        await openMainMenu(page);
         for (const link of ["Dashboard", "Sales", "Expenses", "Stock", "Reports"]) {
             await expect(mainNav(page).getByRole("link", { name: link, exact: true })).toBeVisible();
         }
@@ -47,6 +48,7 @@ test.describe("authentication", () => {
         await signIn(page, "admin", TEST_PASSWORD);
         await expect(page).toHaveURL(/\/$/);
 
+        await openMainMenu(page);
         await mainNav(page).getByRole("button", { name: "Sign out" }).click();
         await expect(page).toHaveURL(/\/login$/);
         await expect(mainNav(page)).toHaveCount(0);

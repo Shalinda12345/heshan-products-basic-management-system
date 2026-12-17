@@ -29,6 +29,12 @@ describe("password rules", () => {
         expect(passwordProblem(password, "kamal")).toMatch(message);
     });
 
+    it("accepts up to 200 characters and refuses more", () => {
+        const longest = "a1".repeat(100);
+        expect(passwordProblem(longest)).toBeNull();
+        expect(passwordProblem(longest + "b")).toBe("Password is too long.");
+    });
+
     it("accepts a reasonable password", () => {
         expect(passwordProblem("Watalappan42", "kamal")).toBeNull();
     });
@@ -40,5 +46,11 @@ describe("password rules", () => {
             expect(passwordProblem(password)).toBeNull();
             expect(password).not.toMatch(/[01lIoO]/);
         }
+    });
+
+    it("shuffles temporary passwords, so they don't always start with a letter followed by a digit", () => {
+        const passwords = Array.from({ length: 200 }, () => generateTemporaryPassword());
+        expect(passwords.some((p) => /^[0-9]/.test(p))).toBe(true);
+        expect(passwords.some((p) => /^.[^0-9]/.test(p))).toBe(true);
     });
 });

@@ -103,7 +103,7 @@ export default function SalesReport({
         <div className="flex flex-col md:flex-row md:items-center md:justify-between section-divider pb-6 gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">{title}</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
+            <p className="text-sm text-slate-400 dark:text-slate-400 mt-2">
               {description} <span className={`font-semibold ${accent.text}`}>{period}</span>.
             </p>
           </div>
@@ -115,7 +115,7 @@ export default function SalesReport({
                 {icon}
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">{revenueLabel}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400">{revenueLabel}</p>
                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Rs.{formatAmount(totalRevenue)}</p>
               </div>
             </div>
@@ -164,24 +164,24 @@ export default function SalesReport({
               {loading ? (
                 <div className="flex flex-col items-center justify-center py-24 space-y-4">
                   <div className={`w-10 h-10 border-4 border-t-transparent rounded-full animate-spin ${accent.spinner}`}></div>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Loading invoices...</p>
+                  <p className="text-sm text-slate-400 dark:text-slate-400 font-medium">Loading invoices...</p>
                 </div>
               ) : error ? (
                 <div className="p-6">
                   <Notice tone="error" title="The invoices could not be loaded">{error}</Notice>
                 </div>
               ) : filteredSales.length === 0 ? (
-                <div className="text-center py-20 text-slate-400 dark:text-slate-500">
+                <div className="text-center py-20 text-slate-400 dark:text-slate-400">
                   <span className="text-5xl block mb-4">📭</span>
                   <p className="text-base font-semibold">{emptyText}</p>
-                  {searchQuery && <p className="text-xs text-slate-500 mt-1">Try modifying your search criteria.</p>}
+                  {searchQuery && <p className="text-xs text-slate-400 mt-1">Try modifying your search criteria.</p>}
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-950/40 text-slate-400 uppercase text-xs font-bold tracking-wider border-b border-slate-800">
-                        <th className="px-6 py-4 w-12"></th>
+                        <th className="px-6 py-4 w-12"><span className="sr-only">Show items</span></th>
                         <th className="px-6 py-4">Transaction ID</th>
                         <th className="px-6 py-4">Account/Customer</th>
                         <th className="px-6 py-4">Posting Date</th>
@@ -205,7 +205,7 @@ export default function SalesReport({
                               </td>
                               <td className="px-6 py-4 font-mono text-xs text-slate-400 font-semibold">#{idPrefix}-{sale.sale_id}</td>
                               <td className="px-6 py-4 font-bold text-white">{sale.customer_name}</td>
-                              <td className="px-6 py-4 text-slate-500 dark:text-slate-400">{formatDate(isoDateFromDb(sale.sale_date))}</td>
+                              <td className="px-6 py-4 text-slate-400 dark:text-slate-400">{formatDate(isoDateFromDb(sale.sale_date))}</td>
                               <td className="px-6 py-4 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
                                 Rs.{formatAmount(sale.grand_total)}
                               </td>
@@ -214,9 +214,9 @@ export default function SalesReport({
                               <tr className="bg-slate-950/10">
                                 <td colSpan={5} className="px-8 py-4 border-t border-b border-slate-800/80">
                                   <div className="bg-slate-950/20 rounded-xl p-5 border border-slate-800 space-y-4">
-                                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Transaction Breakdown</h4>
+                                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">Transaction Breakdown</h4>
                                     {loadingItemsId === sale.sale_id ? (
-                                      <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500 py-4 text-sm font-medium">
+                                      <div className="flex items-center gap-2 text-slate-400 dark:text-slate-400 py-4 text-sm font-medium">
                                         <div className={`w-4 h-4 border-2 border-t-transparent rounded-full animate-spin ${accent.smallSpinner}`}></div>
                                         <span>Loading the invoice lines...</span>
                                       </div>

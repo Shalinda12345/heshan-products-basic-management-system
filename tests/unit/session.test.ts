@@ -1,10 +1,11 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
     SESSION_COOKIE,
     SESSION_MAX_AGE_SECONDS,
     createSessionToken,
     readSessionToken,
+    sessionCookieOptions,
     shouldRenewSession,
     type SessionClaims,
 } from "@/app/lib/session";
@@ -21,6 +22,22 @@ describe("session tokens", () => {
     it("uses the auth_token cookie with a one-hour lifetime", () => {
         expect(SESSION_COOKIE).toBe("auth_token");
         expect(SESSION_MAX_AGE_SECONDS).toBe(3600);
+    });
+
+    describe("cookie options", () => {
+        afterEach(() => vi.unstubAllEnvs());
+
+        it("keeps the cookie away from scripts and other sites, for the session's lifetime", () => {
+            expect(sessionCookieOptions()).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/", maxAge: 3600 });
+        });
+
+        it("sends the cookie over HTTPS only in production", () => {
+            vi.stubEnv("NODE_ENV", "production");
+            expect(sessionCookieOptions().secure).toBe(true);
+            // Plain-http dev and test servers must still be able to sign in
+            vi.stubEnv("NODE_ENV", "development");
+            expect(sessionCookieOptions().secure).toBe(false);
+        });
     });
 
     it("carries who signed in, their session version and role", async () => {

@@ -115,7 +115,7 @@ export default function InvoicesPage() {
 
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter invoices">
                 <input type="date" aria-label="From date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} className={filterClass} />
-                <span className="text-xs text-slate-500">to</span>
+                <span className="text-xs text-slate-400">to</span>
                 <input type="date" aria-label="To date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} className={filterClass} />
                 <select aria-label="Customer" value={customerId} onChange={(e) => update(setCustomerId)(e.target.value)} className={filterClass}>
                     <option value="">All customers</option>
@@ -131,15 +131,15 @@ export default function InvoicesPage() {
             {invoices.data && (
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     <div className="glass-card-sm rounded-2xl p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Posted invoices</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Posted invoices</p>
                         <p className="mt-1 text-2xl font-extrabold text-white">{invoices.data.totals.posted_count.toLocaleString()}</p>
                     </div>
                     <div className="glass-card-sm rounded-2xl p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Posted total</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Posted total</p>
                         <p className="mt-1 text-2xl font-extrabold text-white">{formatMoney(invoices.data.totals.posted_amount)}</p>
                     </div>
                     <div className="glass-card-sm rounded-2xl p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Average invoice</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Average invoice</p>
                         <p className="mt-1 text-2xl font-extrabold text-white">
                             {invoices.data.totals.posted_count ? formatMoney(invoices.data.totals.posted_amount / invoices.data.totals.posted_count) : '—'}
                         </p>
@@ -197,7 +197,7 @@ export default function InvoicesPage() {
                                                     ) : (
                                                         <table className="w-full max-w-3xl text-xs">
                                                             <thead>
-                                                                <tr className="text-left uppercase tracking-wider text-slate-500">
+                                                                <tr className="text-left uppercase tracking-wider text-slate-400">
                                                                     <th className="py-1.5 font-bold">Product</th>
                                                                     <th className="py-1.5 text-right font-bold">Qty</th>
                                                                     <th className="py-1.5 text-right font-bold">Unit price</th>
@@ -216,7 +216,7 @@ export default function InvoicesPage() {
                                                             </tbody>
                                                         </table>
                                                     )}
-                                                    <p className="mt-3 text-[11px] text-slate-500">
+                                                    <p className="mt-3 text-[11px] text-slate-400">
                                                         {invoice.created_at ? `Posted ${formatDateTime(invoice.created_at)}` : 'Posted before posting times were recorded'}
                                                         {invoice.created_by ? ` by ${invoice.created_by}` : ''}
                                                         {invoice.status === 'void' && ` · Voided ${formatDateTime(invoice.voided_at)}${invoice.voided_by ? ` by ${invoice.voided_by}` : ''}: ${invoice.void_reason ?? ''}`}

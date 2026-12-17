@@ -5,6 +5,7 @@ import { RequestError } from "../lib/api-error";
 import { isIsoDate, parseLocalDate, startOfDay, toIsoDate } from "../lib/dates";
 import { formatQty } from "../lib/format";
 import { roundMoney } from "../lib/money";
+import { sortProductsForDisplay } from "../lib/product-order";
 import { MANUAL_MOVEMENT_TYPES, MOVEMENT_TYPES, movementLabel, type MovementType, type StockDirection } from "../lib/stock";
 import { isoDate, optionalText, positiveId } from "../lib/validation";
 import { logActivity, type Actor, type RequestInfo } from "./activity";
@@ -43,7 +44,7 @@ export async function listStockLevels(showCost: boolean) {
     const totalsByProduct = new Map(todayTotals.map((row) => [row.product_id, row]));
     const num = (v: number | null) => (v === null || v === undefined ? null : Number(v));
 
-    return levels.map((row) => {
+    return sortProductsForDisplay(levels).map((row) => {
         const totals = totalsByProduct.get(row.product_id);
         return {
             product_id: row.product_id,

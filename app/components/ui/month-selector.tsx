@@ -64,6 +64,7 @@ export default function MonthSelector({
       {/* Month Dropdown */}
       <div className="relative">
         <select
+          aria-label="Month"
           value={selectedMonth}
           onChange={(e) => onChange(selectedYear, parseInt(e.target.value, 10))}
           className="appearance-none bg-slate-800/80 hover:bg-slate-700/80 text-white font-bold text-xs sm:text-sm rounded-xl px-3 py-1.5 pr-7 border border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer transition-all"
@@ -82,6 +83,7 @@ export default function MonthSelector({
       {/* Year Dropdown */}
       <div className="relative">
         <select
+          aria-label="Year"
           value={selectedYear}
           onChange={(e) => onChange(parseInt(e.target.value, 10), selectedMonth)}
           className="appearance-none bg-slate-800/80 hover:bg-slate-700/80 text-white font-bold text-xs sm:text-sm rounded-xl px-3 py-1.5 pr-7 border border-slate-700/60 focus:outline-none focus:ring-2 focus:ring-blue-500/50 cursor-pointer transition-all"

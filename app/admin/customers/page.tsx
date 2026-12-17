@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ManageNavigation from '@/app/components/admin/manage-navigation';
 import { PageHeader, PageShell, Card, LoadingRows, TableMessage, tableClasses as t } from '@/app/components/ui/page-shell';
 import { Button, Field, Toggle, filterClass, inputClass } from '@/app/components/ui/form';
@@ -185,12 +185,12 @@ export default function CustomersAdminPage() {
                                 <tr key={c.customer_id} className={`${t.row} ${c.is_active ? '' : 'opacity-60'}`}>
                                     <td className={t.td}>
                                         <p className="font-semibold text-white">{c.customer_name}</p>
-                                        {c.address && <p className="text-xs text-slate-500">{c.address}</p>}
+                                        {c.address && <p className="text-xs text-slate-400">{c.address}</p>}
                                     </td>
-                                    <td className={`${t.td} whitespace-nowrap`}>{c.phone ?? <span className="text-slate-600">—</span>}</td>
+                                    <td className={`${t.td} whitespace-nowrap`}>{c.phone ?? <span className="text-slate-400">—</span>}</td>
                                     <td className={t.num}>{c.invoices.toLocaleString()}</td>
                                     <td className={t.num}>{formatAmount(c.total_sales)}</td>
-                                    <td className={`${t.td} whitespace-nowrap`}>{c.last_purchase ? formatDate(c.last_purchase) : <span className="text-slate-600">Never</span>}</td>
+                                    <td className={`${t.td} whitespace-nowrap`}>{c.last_purchase ? formatDate(c.last_purchase) : <span className="text-slate-400">Never</span>}</td>
                                     <td className={t.td}><ActiveBadge active={c.is_active} /></td>
                                     <td className={`${t.td} text-right whitespace-nowrap`}>
                                         <Button variant="ghost" size="sm" onClick={() => openPricing(c)}>Prices</Button>
@@ -244,8 +244,8 @@ export default function CustomersAdminPage() {
                     <div className="space-y-6">
                         <form onSubmit={handleSavePrice} className="flex gap-2 items-end">
                             <div className="flex-1">
-                                <label className="block text-xs font-medium text-slate-400 mb-1">Product</label>
-                                <select 
+                                <label htmlFor="customer-product" className="block text-xs font-medium text-slate-400 mb-1">Product</label>
+                                <select id="customer-product" 
                                     className={inputClass}
                                     value={selectedProduct}
                                     onChange={(e) => {
@@ -266,8 +266,8 @@ export default function CustomersAdminPage() {
                                 </select>
                             </div>
                             <div className="w-36">
-                                <label className="block text-xs font-medium text-slate-400 mb-1">Custom Price (Rs.)</label>
-                                <input 
+                                <label htmlFor="customer-custom-price" className="block text-xs font-medium text-slate-400 mb-1">Custom Price (Rs.)</label>
+                                <input id="customer-custom-price" 
                                     type="number" 
                                     step="0.01" 
                                     className={inputClass} 

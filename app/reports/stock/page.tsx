@@ -117,16 +117,16 @@ export default function StockReportPage() {
                                             <td className={t.td}><StatusCell row={r} /></td>
                                             <td className={`${t.num} font-bold text-white`}>{formatQty(r.on_hand)}</td>
                                             <td className={t.num}>{formatQty(r.reorder_level)}</td>
-                                            <td className={t.num}>{formatQty(r.sold_30d)}<span className="block text-[11px] text-slate-500">{formatQty(r.avg_daily)}/day</span></td>
-                                            <td className={t.num}>{r.days_of_cover === null ? <span className="text-slate-500" title="Not sold in the last 30 days">—</span> : `${r.days_of_cover.toLocaleString()} days`}</td>
-                                            <td className={`${t.td} whitespace-nowrap`}>{r.last_sale ? formatDate(r.last_sale) : <span className="text-slate-500">Never</span>}</td>
+                                            <td className={t.num}>{formatQty(r.sold_30d)}<span className="block text-[11px] text-slate-400">{formatQty(r.avg_daily)}/day</span></td>
+                                            <td className={t.num}>{r.days_of_cover === null ? <span className="text-slate-400" title="Not sold in the last 30 days">—</span> : `${r.days_of_cover.toLocaleString()} days`}</td>
+                                            <td className={`${t.td} whitespace-nowrap`}>{r.last_sale ? formatDate(r.last_sale) : <span className="text-slate-400">Never</span>}</td>
                                             <td className={t.num}>{r.stock_value === null ? <span className="text-amber-400/80" title="Set a unit cost on the Products page">no cost</span> : formatAmount(r.stock_value)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
-                        <p className="mt-3 text-xs text-slate-500">
+                        <p className="mt-3 text-xs text-slate-400">
                             Reorder levels and unit costs are set per product on the <Link href="/admin/products" className="text-sky-400 hover:underline">Products page</Link>.
                         </p>
                     </Card>

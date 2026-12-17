@@ -120,9 +120,9 @@ export default function EmployeesAdminPage() {
                             ) : rows.map((e) => (
                                 <tr key={e.employee_id} className={`${t.row} ${e.is_active ? '' : 'opacity-60'}`}>
                                     <td className={`${t.td} font-semibold text-white`}>{e.employee_name}</td>
-                                    <td className={`${t.td} whitespace-nowrap`}>{e.employee_contact_no || <span className="text-slate-600">—</span>}</td>
-                                    <td className={t.td}>{e.employee_address || <span className="text-slate-600">—</span>}</td>
-                                    <td className={t.td}>{e.maritial_status || <span className="text-slate-600">—</span>}</td>
+                                    <td className={`${t.td} whitespace-nowrap`}>{e.employee_contact_no || <span className="text-slate-400">—</span>}</td>
+                                    <td className={t.td}>{e.employee_address || <span className="text-slate-400">—</span>}</td>
+                                    <td className={t.td}>{e.maritial_status || <span className="text-slate-400">—</span>}</td>
                                     <td className={t.td}><ActiveBadge active={e.is_active} /></td>
                                     <td className={`${t.td} text-right whitespace-nowrap`}>
                                         <Button variant="ghost" size="sm" onClick={() => open(e)}>Edit</Button>

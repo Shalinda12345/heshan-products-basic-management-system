@@ -316,7 +316,7 @@ export default function ExpensesPage() {
                 {/* Header */}
                 <div className="section-divider pb-6">
                     <h1 className="text-4xl font-bold text-slate-100">💸 Expense Management</h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm">
+                    <p className="text-slate-400 dark:text-slate-400 mt-2 text-sm">
                         Record daily corporate expenditures and monitor outbound cash flow logs.
                     </p>
                 </div>
@@ -340,10 +340,10 @@ export default function ExpensesPage() {
                         <form onSubmit={addToExpenseList} className="space-y-5">
                             {/* Date */}
                             <div>
-                                <label className={labelClass}>
+                                <label htmlFor="expense-expenditure-date" className={labelClass}>
                                     Expenditure Date
                                 </label>
-                                <input
+                                <input id="expense-expenditure-date"
                                     type="date"
                                     value={expenseDate}
                                     onChange={(e) => setExpenseDate(e.target.value)}
@@ -354,13 +354,13 @@ export default function ExpensesPage() {
 
                             {/* Category Dropdown */}
                             <div>
-                                <label className={labelClass}>
+                                <label htmlFor="expense-expense-category-item" className={labelClass}>
                                     Expense Category / Item
                                 </label>
                                 {categories.loading ? (
                                     <p className="text-slate-400 py-3 text-sm animate-pulse">Loading categories...</p>
                                 ) : (
-                                    <select
+                                    <select id="expense-expense-category-item"
                                         value={expenseName}
                                         onChange={(e) => {
                                             setExpenseName(e.target.value);
@@ -390,10 +390,10 @@ export default function ExpensesPage() {
 
                                         {/* ── Return Type Selector ─────────────────── */}
                                         <div>
-                                            <label className={labelClass}>
+                                            <label htmlFor="expense-return-type" className={labelClass}>
                                                 Return Type
                                             </label>
-                                            <select
+                                            <select id="expense-return-type"
                                                 value={returnType}
                                                 onChange={(e) => {
                                                     setReturnType(e.target.value as ReturnType | "");
@@ -423,10 +423,10 @@ export default function ExpensesPage() {
                                             <div className="space-y-3">
                                                 {/* Product picker */}
                                                 <div>
-                                                    <label className={labelClass}>
+                                                    <label htmlFor="expense-choose-a-product-to-return" className={labelClass}>
                                                         Choose a Product to Return
                                                     </label>
-                                                    <select
+                                                    <select id="expense-choose-a-product-to-return"
                                                         value={selectedReturnProductId}
                                                         onChange={(e) => {
                                                             setSelectedReturnProductId(e.target.value);
@@ -454,8 +454,8 @@ export default function ExpensesPage() {
                                                     <div className="space-y-3">
                                                         <div className="grid grid-cols-2 gap-4">
                                                             <div>
-                                                                <label className={labelClass}>Quantity</label>
-                                                                <input
+                                                                <label htmlFor="expense-quantity" className={labelClass}>Quantity</label>
+                                                                <input id="expense-quantity"
                                                                     type="number"
                                                                     value={returnQuantity > 0 ? returnQuantity : ''}
                                                                     onChange={(e) => setReturnQuantity(Number(e.target.value))}
@@ -467,8 +467,8 @@ export default function ExpensesPage() {
                                                                 />
                                                             </div>
                                                             <div>
-                                                                <label className={labelClass}>Amount per Unit (Rs.)</label>
-                                                                <input
+                                                                <label htmlFor="expense-amount-per-unit" className={labelClass}>Amount per Unit (Rs.)</label>
+                                                                <input id="expense-amount-per-unit"
                                                                     type="number"
                                                                     step="0.01"
                                                                     value={returnAmount > 0 ? returnAmount : ''}
@@ -511,7 +511,7 @@ export default function ExpensesPage() {
                                                             Loading sales...
                                                         </div>
                                                     ) : allSales.length === 0 ? (
-                                                        <p className="text-xs text-slate-500 py-2">No sales found.</p>
+                                                        <p className="text-xs text-slate-400 py-2">No sales found.</p>
                                                     ) : (
                                                         <div className="rounded-xl border border-slate-700 overflow-hidden max-h-52 overflow-y-auto">
                                                             <table className="w-full text-xs text-left">
@@ -567,7 +567,7 @@ export default function ExpensesPage() {
                                                         )}
 
                                                         <div>
-                                                            <label className={labelClass}>
+                                                            <label htmlFor="expense-sale-item" className={labelClass}>
                                                                 Select Item to Return
                                                             </label>
                                                             {loadingSaleItems ? (
@@ -576,7 +576,7 @@ export default function ExpensesPage() {
                                                                     Loading items...
                                                                 </div>
                                                             ) : (
-                                                                <select
+                                                                <select id="expense-sale-item"
                                                                     value={selectedSaleItemName}
                                                                     onChange={(e) => {
                                                                         const itemName = e.target.value;
@@ -612,8 +612,8 @@ export default function ExpensesPage() {
                                                             <div className="space-y-4">
                                                                 <div className="grid grid-cols-2 gap-4">
                                                                     <div>
-                                                                        <label className={labelClass}>Return Quantity</label>
-                                                                        <input
+                                                                        <label htmlFor="expense-return-quantity" className={labelClass}>Return Quantity</label>
+                                                                        <input id="expense-return-quantity"
                                                                             type="number"
                                                                             value={saleReturnQuantity > 0 ? saleReturnQuantity : ''}
                                                                             onChange={(e) => setSaleReturnQuantity(Number(e.target.value))}
@@ -625,8 +625,8 @@ export default function ExpensesPage() {
                                                                         />
                                                                     </div>
                                                                     <div>
-                                                                        <label className={labelClass}>Selling Price (Rs.)</label>
-                                                                        <input
+                                                                        <label htmlFor="expense-selling-price" className={labelClass}>Selling Price (Rs.)</label>
+                                                                        <input id="expense-selling-price"
                                                                             type="number"
                                                                             step="0.01"
                                                                             value={saleReturnPrice > 0 ? saleReturnPrice : ''}
@@ -641,8 +641,8 @@ export default function ExpensesPage() {
 
                                                                 {returnType === "sale_reduction_expense_return" && (
                                                                     <div>
-                                                                        <label className={labelClass}>Expense Rate per Unit (Rs.)</label>
-                                                                        <input
+                                                                        <label htmlFor="expense-expense-rate-per-unit" className={labelClass}>Expense Rate per Unit (Rs.)</label>
+                                                                        <input id="expense-expense-rate-per-unit"
                                                                             type="number"
                                                                             step="0.01"
                                                                             value={saleReturnExpensePrice > 0 ? saleReturnExpensePrice : ''}
@@ -660,10 +660,10 @@ export default function ExpensesPage() {
                                                         {/* Stock-to-credit picker — only for sale_reduction_return */}
                                                         {returnType === "sale_reduction_return" && selectedSaleItemName && (
                                                             <div>
-                                                                <label className={labelClass}>
+                                                                <label htmlFor="expense-credit-stock-item" className={labelClass}>
                                                                     Credit Stock Item (returned goods go to)
                                                                 </label>
-                                                                <select
+                                                                <select id="expense-credit-stock-item"
                                                                     value={creditStockProductId}
                                                                     onChange={(e) => setCreditStockProductId(e.target.value)}
                                                                     className="w-full px-4 py-3 border border-teal-800/60 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-900/30 bg-slate-900 text-white text-sm font-medium transition-all"
@@ -720,8 +720,8 @@ export default function ExpensesPage() {
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>
-                                            <label className={labelClass}>Quantity</label>
-                                            <input
+                                            <label htmlFor="expense-quantity-2" className={labelClass}>Quantity</label>
+                                            <input id="expense-quantity-2"
                                                 type="number"
                                                 value={quantityPerProduct > 0 ? quantityPerProduct : ''}
                                                 onChange={(e) => setQuantityPerProduct(Number(e.target.value))}
@@ -732,8 +732,8 @@ export default function ExpensesPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className={labelClass}>Rate per Item</label>
-                                            <input
+                                            <label htmlFor="expense-rate-per-item" className={labelClass}>Rate per Item</label>
+                                            <input id="expense-rate-per-item"
                                                 type="number"
                                                 step="0.01"
                                                 value={amount > 0 ? amount : ''}
@@ -746,7 +746,7 @@ export default function ExpensesPage() {
                                         </div>
                                     </div>
                                     <div className="p-3.5 bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100/50 dark:border-blue-900/30 rounded-xl flex items-center justify-between text-sm">
-                                        <span className="text-slate-500 dark:text-slate-400">Total Calculation:</span>
+                                        <span className="text-slate-400 dark:text-slate-400">Total Calculation:</span>
                                         <span className="font-bold text-blue-600 dark:text-blue-400">
                                             {formatMoney(calculatedTotal)}
                                         </span>
@@ -755,10 +755,10 @@ export default function ExpensesPage() {
                             ) : (
                                 expenseName !== "" && !isSalaryType && !isReturn && (
                                     <div>
-                                        <label className={labelClass}>
+                                        <label htmlFor="expense-expense-amount" className={labelClass}>
                                             Expense Amount (Rs.)
                                         </label>
-                                        <input
+                                        <input id="expense-expense-amount"
                                             type="number"
                                             step="0.01"
                                             value={amount > 0 ? amount : ''}
@@ -775,7 +775,7 @@ export default function ExpensesPage() {
                             {/* Salary picker */}
                             {isSalaryType && (
                                 <div>
-                                    <select
+                                    <select aria-label="Employee"
                                         value={employeeName}
                                         onChange={(e) => setEmployeeName(e.target.value)}
                                         className={inputClass}
@@ -788,10 +788,10 @@ export default function ExpensesPage() {
                                             </option>
                                         ))}
                                     </select>
-                                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 mt-3">
+                                    <label htmlFor="expense-expense-amount-2" className="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-400 mb-2 mt-3">
                                         Expense Amount (Rs.)
                                     </label>
-                                    <input
+                                    <input id="expense-expense-amount-2"
                                         type="number"
                                         step="0.01"
                                         value={amount > 0 ? amount : ''}
@@ -807,7 +807,7 @@ export default function ExpensesPage() {
                             {/* Submit button */}
                             <div className="pt-2">
                                 {expenseName === "" ? (
-                                    <p className="text-xs font-semibold text-center text-slate-400 dark:text-slate-500">
+                                    <p className="text-xs font-semibold text-center text-slate-400 dark:text-slate-400">
                                         Select an expense category to submit.
                                     </p>
                                 ) : (
@@ -873,7 +873,7 @@ export default function ExpensesPage() {
                                     <p className="text-xs text-slate-400 font-medium">Loading today&apos;s expenses...</p>
                                 </div>
                             ) : recentExpenses.length === 0 ? (
-                                <div className="text-center py-16 text-slate-400 dark:text-slate-500">
+                                <div className="text-center py-16 text-slate-400 dark:text-slate-400">
                                     <span className="text-4xl block mb-2">📭</span>
                                     <p className="text-sm font-semibold">No expenditures registered today.</p>
                                 </div>
@@ -881,7 +881,7 @@ export default function ExpensesPage() {
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-xs text-left border-collapse">
                                         <thead>
-                                            <tr className="dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider border-b border-slate-100 dark:border-slate-850">
+                                            <tr className="dark:bg-slate-900/50 text-slate-400 dark:text-slate-400 uppercase font-bold tracking-wider border-b border-slate-100 dark:border-slate-850">
                                                 <th className="px-5 py-3 font-mono text-[10px] w-24">Entry ID</th>
                                                 <th className="px-5 py-3">Category/Description</th>
                                                 <th className="px-5 py-3 text-right">Details</th>

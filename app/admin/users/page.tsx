@@ -150,8 +150,8 @@ export default function UsersAdminPage() {
                             ) : (users.data ?? []).map((u) => (
                                 <tr key={u.id} className={`${t.row} ${u.is_active ? '' : 'opacity-60'}`}>
                                     <td className={t.td}>
-                                        <p className="font-semibold text-white">{u.name}{u.id === me?.id && <span className="ml-2 text-xs font-medium text-slate-500">(you)</span>}</p>
-                                        {u.email && <p className="text-xs text-slate-500">{u.email}</p>}
+                                        <p className="font-semibold text-white">{u.name}{u.id === me?.id && <span className="ml-2 text-xs font-medium text-slate-400">(you)</span>}</p>
+                                        {u.email && <p className="text-xs text-slate-400">{u.email}</p>}
                                     </td>
                                     <td className={`${t.td} font-mono text-slate-300`}>{u.username}</td>
                                     <td className={t.td}><Badge tone={ROLE_TONES[u.role]}>{ROLE_INFO[u.role].label}</Badge></td>
@@ -198,7 +198,7 @@ export default function UsersAdminPage() {
                                         <td key={role} className={`${t.td} text-center`}>
                                             {hasPermission(role, permission)
                                                 ? <span className="text-emerald-400" aria-label="Yes">✓</span>
-                                                : <span className="text-slate-600" aria-label="No">—</span>}
+                                                : <span className="text-slate-400" aria-label="No">—</span>}
                                         </td>
                                     ))}
                                 </tr>
