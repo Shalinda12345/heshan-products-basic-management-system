@@ -59,10 +59,9 @@ test.describe("products", () => {
         await expect(page.getByRole("table", { name: "Products" })).toContainText("Jelly Cup");
 
         await page.goto("/pages/sales");
-        await page.getByRole("button", { name: "Add Invoice Item" }).click();
-        const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Add to Invoice" }) });
-        await selectOptionContaining(form.locator("select"), "Jelly Cup");
-        await expect(form.locator('label:text-is("Unit Price (Rs.)") + input')).toHaveValue("120");
+        const inlineRow = page.locator("table").filter({ hasText: "Unit Price" }).locator("tbody tr").last();
+        await selectOptionContaining(inlineRow.locator("select"), "Jelly Cup");
+        await expect(inlineRow.locator('input[type="number"]').nth(1)).toHaveValue("120");
         expect(await stockOf(7)).toBe(30);
     });
 });

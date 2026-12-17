@@ -34,10 +34,10 @@ export default async function AccountPage() {
                     <div className="lg:col-span-7 space-y-8">
                         <Card title="Profile">
                             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Name</dt><dd className="mt-1 font-semibold text-white">{user.name}</dd></div>
-                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Username</dt><dd className="mt-1 font-mono text-slate-200">{user.username}</dd></div>
-                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Email</dt><dd className="mt-1 text-slate-200">{user.email ?? "—"}</dd></div>
-                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-500">Role</dt><dd className="mt-1 font-semibold text-white">{ROLE_INFO[user.role].label}</dd></div>
+                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Name</dt><dd className="mt-1 font-semibold text-white">{user.name}</dd></div>
+                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Username</dt><dd className="mt-1 font-mono text-slate-200">{user.username}</dd></div>
+                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Email</dt><dd className="mt-1 text-slate-200">{user.email ?? "—"}</dd></div>
+                                <div><dt className="text-xs font-bold uppercase tracking-wider text-slate-400">Role</dt><dd className="mt-1 font-semibold text-white">{ROLE_INFO[user.role].label}</dd></div>
                             </dl>
                             <p className="mt-4 text-xs text-slate-400">{ROLE_INFO[user.role].description} Ask an administrator if you need a different role.</p>
                         </Card>

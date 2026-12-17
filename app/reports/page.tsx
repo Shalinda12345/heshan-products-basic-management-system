@@ -115,7 +115,7 @@ export default function ProfitAndLossPage() {
                     <Card title="In short">
                         <ul className="space-y-2 text-sm text-slate-200">
                             {insights(data).map((line) => (
-                                <li key={line} className="flex gap-2.5"><span className="text-slate-500" aria-hidden>•</span>{line}</li>
+                                <li key={line} className="flex gap-2.5"><span className="text-slate-400" aria-hidden>•</span>{line}</li>
                             ))}
                         </ul>
                     </Card>
@@ -179,7 +179,7 @@ export default function ProfitAndLossPage() {
                                             <tr key={c.name} className={t.row}>
                                                 <td className={`${t.td} font-semibold text-slate-200`}>{c.name}</td>
                                                 <td className={t.num}>{formatAmount(c.current)}</td>
-                                                <td className={`${t.num} text-slate-500`}>{formatAmount(c.previous)}</td>
+                                                <td className={`${t.num} text-slate-400`}>{formatAmount(c.previous)}</td>
                                                 <td className={`${t.td} text-right`}><ChangeIndicator change={c.change} upIsGood={false} /></td>
                                             </tr>
                                         ))}
@@ -189,7 +189,7 @@ export default function ProfitAndLossPage() {
                         </Card>
                     </div>
 
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         Revenue is invoices net of returns. Expenses include everything recorded on the expense form (materials, salaries, bills and write-offs).
                     </p>
                 </div>

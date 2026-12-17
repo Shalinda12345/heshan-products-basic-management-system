@@ -1,10 +1,11 @@
-import { expect, mainNav, test } from "./fixtures";
+import { expect, mainNav, openMainMenu, test } from "./fixtures";
 
 test.describe("navigation", () => {
     test("navbar links reach every section", async ({ page }) => {
         await page.goto("/");
         const nav = mainNav(page);
         for (const [name, path] of [["Sales", "/pages/sales"], ["Expenses", "/pages/expenses"], ["Stock", "/pages/stock"], ["Reports", "/reports"], ["Dashboard", "/"]]) {
+            await openMainMenu(page);
             await nav.getByRole("link", { name, exact: true }).click();
             await expect(page).toHaveURL(new RegExp(`${path === "/" ? "/" : path}$`));
         }

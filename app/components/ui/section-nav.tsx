@@ -16,7 +16,7 @@ const ACCENTS = {
     blue: 'bg-blue-600 text-white shadow-md shadow-blue-500/20',
     rose: 'bg-rose-600 text-white shadow-md shadow-rose-500/20',
     violet: 'bg-violet-600 text-white shadow-md shadow-violet-500/20',
-    emerald: 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20',
+    emerald: 'bg-emerald-700 text-white shadow-md shadow-emerald-500/20',
 } as const;
 
 // The sticky tab row under the main navigation (Sales, Expenses, Reports, Manage)

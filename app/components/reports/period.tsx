@@ -47,7 +47,7 @@ export function PeriodBar({ period, comparedWith }: { period: ReturnType<typeof 
                 <option value="custom">Custom dates</option>
             </select>
             <input type="date" aria-label="From date" value={range.from} max={range.to} onChange={(e) => e.target.value && setRange({ from: e.target.value, to: range.to })} className={filterClass} />
-            <span className="text-xs text-slate-500">to</span>
+            <span className="text-xs text-slate-400">to</span>
             <input type="date" aria-label="To date" value={range.to} min={range.from} onChange={(e) => e.target.value && setRange({ from: range.from, to: e.target.value })} className={filterClass} />
             <span className="ml-1 text-xs text-slate-400">
                 <strong className="text-slate-200">{describeRange(range)}</strong>

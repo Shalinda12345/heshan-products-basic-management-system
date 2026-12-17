@@ -55,8 +55,7 @@ test.describe("managing the lists", () => {
         await expect(status(page)).toContainText('"Curd Pot" is now inactive.');
 
         await page.goto("/pages/sales");
-        await page.getByRole("button", { name: "Add Invoice Item" }).click();
-        const picker = page.locator("form").filter({ has: page.getByRole("button", { name: "Add to Invoice" }) }).locator("select");
+        const picker = page.locator("table").filter({ hasText: "Unit Price" }).locator("tbody tr").last().locator("select");
         await expect(picker.locator("option", { hasText: "Watalappan" })).toHaveCount(1);
         await expect(picker.locator("option", { hasText: "Curd Pot" })).toHaveCount(0);
 

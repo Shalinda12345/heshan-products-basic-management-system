@@ -148,7 +148,7 @@ export default function ExpenseRegisterPage() {
 
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter expenses">
                 <input type="date" aria-label="From date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} className={filterClass} />
-                <span className="text-xs text-slate-500">to</span>
+                <span className="text-xs text-slate-400">to</span>
                 <input type="date" aria-label="To date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} className={filterClass} />
                 <select aria-label="Category" value={category} onChange={(e) => update(setCategory)(e.target.value)} className={filterClass}>
                     <option value="">All categories</option>
@@ -164,11 +164,11 @@ export default function ExpenseRegisterPage() {
             {expenses.data && (
                 <div className="grid grid-cols-2 gap-4 md:max-w-xl">
                     <div className="glass-card-sm rounded-2xl p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Posted entries</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Posted entries</p>
                         <p className="mt-1 text-2xl font-extrabold text-white">{expenses.data.totals.posted_count.toLocaleString()}</p>
                     </div>
                     <div className="glass-card-sm rounded-2xl p-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Posted total</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Posted total</p>
                         <p className="mt-1 text-2xl font-extrabold text-white">{formatMoney(expenses.data.totals.posted_amount)}</p>
                     </div>
                 </div>
@@ -217,7 +217,7 @@ export default function ExpenseRegisterPage() {
                                             </>
                                         )}
                                         {expense.return_id && expense.status === 'posted' && (
-                                            <span className="text-xs text-slate-500">Void the return to undo</span>
+                                            <span className="text-xs text-slate-400">Void the return to undo</span>
                                         )}
                                     </td>
                                 </tr>

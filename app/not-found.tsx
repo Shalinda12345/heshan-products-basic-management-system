@@ -9,7 +9,7 @@ export default function NotFound() {
             <div className="page-glow" />
             <div className="page-content flex min-h-[70vh] items-center justify-center px-4">
                 <div className="glass-card max-w-lg rounded-2xl p-10 text-center">
-                    <p className="text-5xl font-black text-slate-600">404</p>
+                    <p className="text-5xl font-black text-slate-400">404</p>
                     <h1 className="mt-4 text-2xl font-extrabold text-white">Page not found</h1>
                     <p className="mt-3 text-sm text-slate-400">The address may be mistyped, or the page may have moved.</p>
                     <Link

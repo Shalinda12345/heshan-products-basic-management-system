@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import SalesNavigation from '@/app/components/sales/sales-navigation';
 import SalesInvoice, { type SaleItem } from '@/app/components/sales/sales-invoice';
 import { useAlert } from '@/app/components/ui/custom-alert';
 import { apiGet, apiSend, errorMessage, isNetworkError } from '@/app/lib/api-client';
 import { useLiveRefresh } from '@/app/lib/use-live-refresh';
+import { toIsoDate } from '@/app/lib/dates';
 
 interface StockItem {
   product_id: number;
@@ -17,15 +18,11 @@ interface StockItem {
 }
 
 export default function SalesPage() {
-  const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [saleItems, setSaleItems] = useState<SaleItem[]>([]);
-  const [quantityPerProduct, setQuantityPerProduct] = useState(0);
-  const [sellingPricePerProduct, setSellingPricePerProduct] = useState(0);
-  const [productName, setProductName] = useState("");
-  const [loading, setLoading] = useState<boolean>(true);
   const [customerName, setCustomerName] = useState("");
   const [customerId, setCustomerId] = useState<number | null>(null);
-  const [saleDate, setSaleDate] = useState("");
+  // New invoices are dated today; the cashier can still pick another day
+  const [saleDate, setSaleDate] = useState(() => toIsoDate(new Date()));
   const [stockItems, setStockItems] = useState<StockItem[]>([]);
   const [customerPrices, setCustomerPrices] = useState<Map<number, number>>(new Map());
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +42,6 @@ export default function SalesPage() {
   useEffect(() => {
     async function loadData() {
       const problem = await fetchStock();
-      setLoading(false);
       if (problem) showAlert('error', 'Could Not Load Products', problem);
     }
     loadData();
@@ -66,29 +62,14 @@ export default function SalesPage() {
           pricesMap.set(p.product_id, p.selling_price);
         });
         setCustomerPrices(pricesMap);
-      } catch (error) {
+      } catch {
         setCustomerPrices(new Map());
       }
     }
     loadCustomerPrices();
   }, [customerId]);
 
-  useLiveRefresh(fetchStock, 10000, isPopupOpen && !loading);
-
-  const stock = stockItems.find((item) => item.product_name === productName);
-  const availableStock = stock?.quantity ?? 0;
-
-  const handleClick = () => {
-    setIsPopupOpen(true);
-    fetchStock();
-  };
-
-  const handleClosePopup = () => {
-    setIsPopupOpen(false);
-    setProductName("");
-    setQuantityPerProduct(0);
-    setSellingPricePerProduct(0);
-  };
+  useLiveRefresh(fetchStock, 10000);
 
   const removeItem = (index: number) => {
     setSaleItems((currentItems) => currentItems.filter((_, i) => i !== index));
@@ -96,46 +77,6 @@ export default function SalesPage() {
 
   const addItem = (item: SaleItem) => {
     setSaleItems((currentItems) => [...currentItems, item]);
-  };
-
-  const addToList = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (!productName || quantityPerProduct <= 0 || sellingPricePerProduct <= 0) {
-      return;
-    }
-
-    if (quantityPerProduct > availableStock) {
-      showAlert(
-        "warning",
-        "Insufficient Stock",
-        `Only ${availableStock} units of "${productName}" are available in stock.`
-      );
-      return;
-    }
-
-    const productExists = saleItems.some((item) => item.product_name === productName);
-    if (productExists) {
-      showAlert('warning', 'Duplicate Item', `"${productName}" is already in the invoice. Please pick a different product.`);
-      return;
-    }
-
-    const customerPrice = customerPrices.get(stock?.product_id ?? 0);
-    const finalSellingPrice = customerPrice !== undefined ? customerPrice : sellingPricePerProduct;
-
-    const newItem: SaleItem = {
-      product_id: stock?.product_id ?? 0,
-      product_name: productName,
-      quantity: quantityPerProduct,
-      selling_price: finalSellingPrice,
-      total: Math.round(quantityPerProduct * finalSellingPrice * 100) / 100,
-    };
-
-    setSaleItems((currentItems) => [...currentItems, newItem]);
-    setProductName("");
-    setQuantityPerProduct(0);
-    setSellingPricePerProduct(0);
-    setIsPopupOpen(false);
   };
 
   const handleSubmitInvoice = async () => {
@@ -171,7 +112,7 @@ export default function SalesPage() {
       setSaleItems([]);
       setCustomerName("");
       setCustomerId(null);
-      setSaleDate("");
+      setSaleDate(toIsoDate(new Date()));
       await fetchStock();
     } catch (error) {
       showAlert('error', isNetworkError(error) ? 'Network Error' : 'Save Failed', errorMessage(error));

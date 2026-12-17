@@ -71,7 +71,7 @@ export default function ReturnsPage() {
 
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter returns">
                 <input type="date" aria-label="From date" value={from} max={to || undefined} onChange={(e) => update(setFrom)(e.target.value)} className={filterClass} />
-                <span className="text-xs text-slate-500">to</span>
+                <span className="text-xs text-slate-400">to</span>
                 <input type="date" aria-label="To date" value={to} min={from || undefined} onChange={(e) => update(setTo)(e.target.value)} className={filterClass} />
                 <select aria-label="Return type" value={type} onChange={(e) => update(setType)(e.target.value as '' | ReturnType)} className={filterClass}>
                     <option value="">All types</option>
@@ -110,7 +110,7 @@ export default function ReturnsPage() {
                                     <td className={`${t.td} whitespace-nowrap`}>{formatDate(row.return_date)}</td>
                                     <td className={t.td}><Badge tone={TYPE_TONES[row.return_type]}>{RETURN_TYPES[row.return_type]?.label ?? row.return_type}</Badge></td>
                                     <td className={t.td}><span className="font-semibold text-white">{formatQty(row.quantity)} × {row.product_name}</span></td>
-                                    <td className={`${t.td} whitespace-nowrap`}>{row.sale_id ? <>#{row.sale_id}<span className="block text-xs text-slate-500">{row.customer_name}</span></> : '—'}</td>
+                                    <td className={`${t.td} whitespace-nowrap`}>{row.sale_id ? <>#{row.sale_id}<span className="block text-xs text-slate-400">{row.customer_name}</span></> : '—'}</td>
                                     <td className={`${t.num} ${row.status === 'void' ? 'line-through' : 'text-white font-bold'}`}>{formatAmount(row.total)}</td>
                                     <td className={t.td}><DocumentStatusBadge status={row.status} reason={row.void_reason} /></td>
                                     <td className={`${t.td} whitespace-nowrap text-slate-400`}>{row.created_by ?? '—'}</td>

@@ -78,7 +78,10 @@ describe("products", () => {
 
     it("shows unit costs only to those who see margins", async () => {
         await patch(updateProduct, "/api/products/1", { unit_cost: 95 }, { params: { id: "1" } });
-        const cost = async (as: "manager" | "staff") => (await get(listProducts, "/api/products", { as })).body[0].unit_cost;
+        const cost = async (as: "manager" | "staff") => {
+            const { body } = await get(listProducts, "/api/products", { as });
+            return body.find((p: { product_id: number }) => p.product_id === 1).unit_cost;
+        };
         expect(await cost("manager")).toBe(95);
         expect(await cost("staff")).toBeNull();
     });

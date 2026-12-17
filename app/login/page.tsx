@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                     <div className="glass-card rounded-2xl p-8 shadow-2xl shadow-black/40">
                         <LoginForm next={typeof next === "string" ? next : ""} />
                     </div>
-                    <p className="mt-6 text-center text-xs text-slate-500">
+                    <p className="mt-6 text-center text-xs text-slate-400">
                         Forgotten your password? Ask an administrator to reset it.
                     </p>
                 </div>
