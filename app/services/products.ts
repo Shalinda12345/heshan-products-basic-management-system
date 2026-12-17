@@ -6,6 +6,7 @@ import { startOfDay } from "../lib/dates";
 import { formatMoney, formatQty } from "../lib/format";
 import { optionalAmount, optionalBoolean, optionalText, requiredText } from "../lib/validation";
 import { changedFields, describeChanges, logActivity, type Actor, type RequestInfo } from "./activity";
+import { sortProductsForDisplay } from "../lib/product-order";
 import { applyStockMovement } from "./stockLedger";
 
 export interface Product {
@@ -52,7 +53,7 @@ export async function listProducts(options: { includeInactive?: boolean } = {}):
         .from(products)
         .where(options.includeInactive ? undefined : eq(products.is_active, true))
         .orderBy(asc(products.product_id));
-    return rows.map(toProduct);
+    return sortProductsForDisplay(rows.map(toProduct));
 }
 
 export async function findProduct(executor: DbExecutor, id: number): Promise<Product | null> {

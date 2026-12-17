@@ -29,6 +29,13 @@ describe("GET /api/stock", () => {
         const { body } = await get(GET, "/api/stock");
         expect(body.find((p: { product_id: number }) => p.product_id === 5).quantity).toBe(0);
     });
+
+    it("lists products in the display order", async () => {
+        const { body } = await get(GET, "/api/stock");
+        expect(body.map((p: { product_name: string }) => p.product_name)).toEqual([
+            "Curd Pot", "Ice Cream Tub", "Milk Toffee", "Pudding Cup", "Watalappan", "Yogurt",
+        ]);
+    });
 });
 
 describe("POST /api/stock (record stock inflow)", () => {

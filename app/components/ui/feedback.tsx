@@ -68,7 +68,7 @@ export function ChangeIndicator({ change, upIsGood = true, suffix, format = form
     format?: (change: number) => string;
 }) {
     if (change === null || change === undefined || !Number.isFinite(change)) {
-        return <span className="whitespace-nowrap text-xs font-semibold text-slate-500">No comparison{suffix ? ` ${suffix}` : ''}</span>;
+        return <span className="whitespace-nowrap text-xs font-semibold text-slate-400">No comparison{suffix ? ` ${suffix}` : ''}</span>;
     }
     const flat = Math.abs(change) < 0.05;
     const good = flat ? null : (change > 0) === upIsGood;
@@ -76,7 +76,7 @@ export function ChangeIndicator({ change, upIsGood = true, suffix, format = form
     const arrow = flat ? '■' : change > 0 ? '▲' : '▼';
     return (
         <span className={`whitespace-nowrap text-xs font-semibold ${color}`}>
-            <span aria-hidden>{arrow}</span> {format(change)}{suffix ? <span className="font-medium text-slate-500"> {suffix}</span> : null}
+            <span aria-hidden>{arrow}</span> {format(change)}{suffix ? <span className="font-medium text-slate-400"> {suffix}</span> : null}
         </span>
     );
 }

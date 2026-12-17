@@ -151,20 +151,20 @@ export default function CustomersReportPage() {
                                                 {r.last_purchase ? (
                                                     <>
                                                         {formatDate(r.last_purchase)}
-                                                        <span className={`block text-[11px] ${(r.days_since_last_purchase ?? 0) >= QUIET_DAYS || (r.days_since_last_purchase ?? 0) < 0 ? 'text-amber-400' : 'text-slate-500'}`}>
+                                                        <span className={`block text-[11px] ${(r.days_since_last_purchase ?? 0) >= QUIET_DAYS || (r.days_since_last_purchase ?? 0) < 0 ? 'text-amber-400' : 'text-slate-400'}`}>
                                                             {r.days_since_last_purchase === null ? '' : r.days_since_last_purchase < 0
                                                                 ? 'dated in the future: check the invoice'
                                                                 : r.days_since_last_purchase === 0 ? 'today' : `${r.days_since_last_purchase} day${r.days_since_last_purchase === 1 ? '' : 's'} ago`}
                                                         </span>
                                                     </>
-                                                ) : <span className="text-slate-500">Never</span>}
+                                                ) : <span className="text-slate-400">Never</span>}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
-                        <p className="mt-3 text-xs text-slate-500">Total for the period: {formatMoney(data.totals.revenue)} ({formatMoney(data.totals.prev_revenue)} in {data.previous.label}).</p>
+                        <p className="mt-3 text-xs text-slate-400">Total for the period: {formatMoney(data.totals.revenue)} ({formatMoney(data.totals.prev_revenue)} in {data.previous.label}).</p>
                     </Card>
                 </div>
             )}

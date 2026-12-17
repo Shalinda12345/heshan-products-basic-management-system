@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 /* ─── Dark Mode Enforced (always on) ────────────────────────────────────────── */
+/* The app is always dark, so `dark:` classes apply everywhere instead of only when the operating system
+   is in dark mode (otherwise `text-slate-900 dark:text-white` headings vanish on light-mode PCs). */
+@custom-variant dark (&:where(html, html *));
+
 :root {
   --foreground: #f1f5f9;
+  /* Native controls (date pickers, select menus, scrollbars) match the dark theme */
+  color-scheme: dark;
 }
 
 /* Text uses the system font (below); figures in `font-mono` use Geist Mono */

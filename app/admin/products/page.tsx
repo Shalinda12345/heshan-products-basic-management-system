@@ -10,6 +10,7 @@ import { apiSend, errorMessage } from '@/app/lib/api-client';
 import { useResource } from '@/app/lib/use-resource';
 import { formatAmount, formatMoney, formatQty } from '@/app/lib/format';
 import { LOW_STOCK_THRESHOLD, stockStatus } from '@/app/lib/stock';
+import { sortActiveFirst, sortProductsForDisplay } from '@/app/lib/product-order';
 
 interface Product {
     product_id: number;
@@ -50,10 +51,13 @@ export default function ProductsAdminPage() {
     const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
     const onHand = useMemo(() => new Map((stock.data ?? []).map((s) => [s.product_id, s.quantity])), [stock.data]);
-    const rows = (products.data ?? [])
-        .filter((p) => showInactive || p.is_active)
-        .filter((p) => `${p.product_name} ${p.description}`.toLowerCase().includes(search.trim().toLowerCase()))
-        .sort((a, b) => Number(b.is_active) - Number(a.is_active) || a.product_name.localeCompare(b.product_name));
+    const rows = sortActiveFirst(
+        sortProductsForDisplay(
+            (products.data ?? [])
+                .filter((p) => showInactive || p.is_active)
+                .filter((p) => `${p.product_name} ${p.description}`.toLowerCase().includes(search.trim().toLowerCase())),
+        ),
+    );
 
     const openNew = () => {
         setForm(EMPTY);
@@ -167,12 +171,12 @@ export default function ProductsAdminPage() {
                                     <tr key={p.product_id} className={`${t.row} ${p.is_active ? '' : 'opacity-60'}`}>
                                         <td className={t.td}>
                                             <p className="font-semibold text-white">{p.product_name}</p>
-                                            {p.description && <p className="text-xs text-slate-500">{p.description}</p>}
+                                            {p.description && <p className="text-xs text-slate-400">{p.description}</p>}
                                         </td>
-                                        <td className={t.num}>{p.unit_price === null ? <span className="text-slate-600">—</span> : formatAmount(p.unit_price)}</td>
+                                        <td className={t.num}>{p.unit_price === null ? <span className="text-slate-400">—</span> : formatAmount(p.unit_price)}</td>
                                         <td className={t.num}>{p.unit_cost === null ? <span className="text-amber-400/80" title="Add a unit cost to see margins and stock value">not set</span> : formatAmount(p.unit_cost)}</td>
-                                        <td className={t.num}>{m === null ? <span className="text-slate-600">—</span> : <span className={m < 0 ? 'text-rose-400' : 'text-slate-200'}>{m.toFixed(1)}%</span>}</td>
-                                        <td className={t.num}>{p.reorder_level === null ? <span className="text-slate-500" title="Default level">{LOW_STOCK_THRESHOLD}*</span> : formatQty(p.reorder_level)}</td>
+                                        <td className={t.num}>{m === null ? <span className="text-slate-400">—</span> : <span className={m < 0 ? 'text-rose-400' : 'text-slate-200'}>{m.toFixed(1)}%</span>}</td>
+                                        <td className={t.num}>{p.reorder_level === null ? <span className="text-slate-400" title="Default level">{LOW_STOCK_THRESHOLD}*</span> : formatQty(p.reorder_level)}</td>
                                         <td className={t.num}>
                                             <span className={status === 'out' ? 'text-rose-400 font-bold' : status === 'low' ? 'text-amber-400 font-bold' : 'text-slate-200'}>{formatQty(qty)}</span>
                                         </td>
@@ -192,7 +196,7 @@ export default function ProductsAdminPage() {
                         </tbody>
                     </table>
                 </div>
-                <p className="mt-3 text-xs text-slate-500">
+                <p className="mt-3 text-xs text-slate-400">
                     * Products without their own reorder level count as low below {LOW_STOCK_THRESHOLD} units. Inactive products can&apos;t be sold but keep their history.
                 </p>
             </Card>

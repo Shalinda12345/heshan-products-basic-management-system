@@ -69,3 +69,10 @@ export async function signIn(page: Page, username: string, password: string) {
 export function mainNav(page: Page): Locator {
     return page.getByRole("navigation", { name: "Main" });
 }
+
+// On narrow screens the main navigation is collapsed behind a menu button: open it (no-op on desktop,
+// where the button is hidden and the links are always shown). Following a link closes the menu again.
+export async function openMainMenu(page: Page) {
+    const toggle = page.getByRole("button", { name: "Open main menu" });
+    if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+}

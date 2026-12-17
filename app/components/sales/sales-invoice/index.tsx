@@ -82,7 +82,12 @@ export default function SalesInvoice({
     }
     
     const stock = stockItems.find((s) => s.product_name === selectedProduct);
-    
+    // Refuse more than is on hand; the server checks again when the invoice is posted
+    if (stock && quantity > stock.quantity) {
+      onShowAlert('warning', 'Insufficient Stock', `Only ${stock.quantity} units of "${selectedProduct}" are available in stock.`);
+      return;
+    }
+
     onAddItem({
       product_id: stock?.product_id,
       product_name: selectedProduct,
@@ -130,10 +135,11 @@ export default function SalesInvoice({
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+          <label htmlFor="sale-date" className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
             Invoice Date <span className="text-rose-400">*</span>
           </label>
           <input
+            id="sale-date"
             type="date"
             value={saleDate}
             onChange={(e) => onSaleDateChange(e.target.value)}
@@ -146,13 +152,15 @@ export default function SalesInvoice({
       {/* Table Section with Inline Row Addition */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Invoice Items</h3>
-          <span className="text-xs font-mono text-indigo-400 font-semibold">{items.length} items added</span>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Invoice Items</h2>
+          <span className="text-xs font-mono text-indigo-300 font-semibold">{items.length} items added</span>
         </div>
 
+        {/* On phones every row is a stacked card (the header row is hidden and each cell says what it is);
+            from the sm breakpoint up it is an ordinary table. */}
         <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
-          <table className="w-full text-xs text-left border-collapse">
-            <thead>
+          <table className="w-full text-xs text-left border-collapse" aria-label="Invoice items">
+            <thead className="hidden sm:table-header-group">
               <tr className="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-slate-800">
                 <th className="py-2.5 px-3 text-center w-10">#</th>
                 <th className="py-2.5 px-3">Product Name</th>
@@ -164,17 +172,24 @@ export default function SalesInvoice({
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {items.map((item, index) => (
-                <tr key={`${item.product_name}-${index}`} className="hover:bg-slate-900/40 text-slate-200">
-                  <td className="py-2 px-3 text-center text-slate-500 font-mono">{index + 1}</td>
-                  <td className="py-2 px-3 font-semibold text-white">{item.product_name}</td>
-                  <td className="py-2 px-3 text-right font-mono font-bold text-indigo-300">{item.quantity}</td>
-                  <td className="py-2 px-3 text-right font-mono text-slate-400">{formatMoney(item.selling_price)}</td>
-                  <td className="py-2 px-3 text-right font-mono font-bold text-emerald-400">{formatMoney(item.total)}</td>
-                  <td className="py-2 px-3 text-center">
+                <tr
+                  key={`${item.product_name}-${index}`}
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-3 py-2.5 sm:table-row sm:p-0 hover:bg-slate-900/40 text-slate-200"
+                >
+                  <td className="hidden sm:table-cell py-2 px-3 text-center text-slate-400 font-mono">{index + 1}</td>
+                  <td className="sm:py-2 sm:px-3 font-semibold text-white">{item.product_name}</td>
+                  <td className="row-start-2 sm:py-2 sm:px-3 sm:text-right font-mono text-slate-300">
+                    <span className="font-bold text-indigo-300">{item.quantity}</span>
+                    <span className="sm:hidden"> × {formatMoney(item.selling_price)}</span>
+                  </td>
+                  <td className="hidden sm:table-cell py-2 px-3 text-right font-mono text-slate-300">{formatMoney(item.selling_price)}</td>
+                  <td className="row-start-2 text-right sm:py-2 sm:px-3 font-mono font-bold text-emerald-400">{formatMoney(item.total)}</td>
+                  <td className="col-start-2 row-start-1 text-right sm:text-center sm:py-2 sm:px-3">
                     <button
                       type="button"
                       onClick={() => onRemoveItem(index)}
-                      className="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 rounded text-[11px] font-semibold transition-all cursor-pointer"
+                      aria-label={`Delete ${item.product_name}`}
+                      className="px-3 py-1.5 sm:px-2 sm:py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 rounded text-[11px] font-semibold transition-all cursor-pointer"
                     >
                       Delete
                     </button>
@@ -183,13 +198,16 @@ export default function SalesInvoice({
               ))}
 
               {/* Inline Row Addition Row */}
-              <tr className="bg-indigo-950/20 border-t-2 border-indigo-500/30">
-                <td className="py-2.5 px-3 text-center text-indigo-400 font-bold">+</td>
-                <td className="py-2.5 px-3">
+              <tr className="grid grid-cols-2 gap-2 p-3 sm:table-row sm:p-0 bg-indigo-950/20 border-t-2 border-indigo-500/30">
+                <td className="hidden sm:table-cell py-2.5 px-3 text-center text-indigo-300 font-bold" aria-hidden="true">+</td>
+                <td className="col-span-2 sm:py-2.5 sm:px-3">
+                  <label htmlFor="new-line-product" className="sm:hidden block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Product</label>
                   <select
+                    id="new-line-product"
+                    aria-label="Product"
                     value={selectedProduct}
                     onChange={(e) => handleProductSelect(e.target.value)}
-                    className="w-full px-2.5 py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-xs font-medium focus:outline-none focus:border-indigo-400 cursor-pointer"
+                    className="w-full px-2.5 py-2 sm:py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-sm sm:text-xs font-medium focus:outline-none focus:border-indigo-400 cursor-pointer"
                   >
                     <option value="">— Select product to add —</option>
                     {stockItems.map((p) => (
@@ -199,36 +217,45 @@ export default function SalesInvoice({
                     ))}
                   </select>
                 </td>
-                <td className="py-2.5 px-3 text-right">
+                <td className="sm:py-2.5 sm:px-3 sm:text-right">
+                  <label htmlFor="new-line-quantity" className="sm:hidden block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Quantity</label>
                   <input
+                    id="new-line-quantity"
+                    aria-label="Quantity"
                     type="number"
+                    inputMode="numeric"
                     value={quantity > 0 ? quantity : ''}
                     onChange={(e) => setQuantity(Number(e.target.value))}
                     min="1"
-                    className="w-full px-2 py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-xs font-mono text-right font-bold focus:outline-none"
+                    className="w-full px-2 py-2 sm:py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-sm sm:text-xs font-mono text-right font-bold focus:outline-none"
                     placeholder="1"
                   />
                 </td>
-                <td className="py-2.5 px-3 text-right">
+                <td className="sm:py-2.5 sm:px-3 sm:text-right">
+                  <label htmlFor="new-line-price" className="sm:hidden block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Unit price</label>
                   <input
+                    id="new-line-price"
+                    aria-label="Unit price"
                     type="number"
+                    inputMode="decimal"
                     step="0.01"
                     value={unitPrice > 0 ? unitPrice : ''}
                     onChange={(e) => setUnitPrice(Number(e.target.value))}
                     min="0.01"
-                    className="w-full px-2 py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-xs font-mono text-right font-bold focus:outline-none"
+                    className="w-full px-2 py-2 sm:py-1.5 border border-indigo-500/40 rounded bg-slate-900 text-white text-sm sm:text-xs font-mono text-right font-bold focus:outline-none"
                     placeholder="0.00"
                   />
                 </td>
-                <td className="py-2.5 px-3 text-right font-mono text-xs font-bold text-slate-300">
+                <td className="self-center sm:py-2.5 sm:px-3 text-left sm:text-right font-mono text-sm sm:text-xs font-bold text-slate-300">
+                  <span className="sm:hidden text-[10px] font-sans uppercase tracking-wider text-slate-400">Line total </span>
                   {formatMoney(quantity * unitPrice)}
                 </td>
-                <td className="py-2.5 px-3 text-center">
+                <td className="sm:py-2.5 sm:px-3 sm:text-center">
                   <button
                     type="button"
                     onClick={handleAddInlineRow}
                     disabled={!selectedProduct || quantity <= 0 || unitPrice <= 0}
-                    className="w-full px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1"
+                    className="w-full px-3 py-2.5 sm:py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white rounded text-sm sm:text-xs font-bold transition-all cursor-pointer shadow-sm flex items-center justify-center gap-1"
                   >
                     <span>+ Add</span>
                   </button>

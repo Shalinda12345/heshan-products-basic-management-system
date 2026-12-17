@@ -263,8 +263,9 @@ export default function StockPage() {
     { label: 'Units on Hand', value: formatQty(totals.units), hint: 'Across all products', tone: 'text-sky-300' },
     { label: 'Low Stock', value: String(totals.low), hint: 'At or below reorder level', tone: totals.low > 0 ? 'text-amber-400' : 'text-slate-100' },
     { label: 'Out of Stock', value: String(totals.out), hint: 'Nothing left to sell', tone: totals.out > 0 ? 'text-red-400' : 'text-slate-100' },
-    { label: 'Today In', value: `+${formatQty(totals.todayIn)}`, hint: 'Units received today', tone: 'text-emerald-400' },
-    { label: 'Today Out', value: `−${formatQty(totals.todayOut)}`, hint: 'Units sold or removed', tone: 'text-rose-400' },
+    // A sign only when something moved: "0", not "+0" / "−0"
+    { label: 'Today In', value: totals.todayIn ? `+${formatQty(totals.todayIn)}` : '0', hint: 'Units received today', tone: totals.todayIn ? 'text-emerald-400' : 'text-slate-100' },
+    { label: 'Today Out', value: totals.todayOut ? `−${formatQty(totals.todayOut)}` : '0', hint: 'Units sold or removed', tone: totals.todayOut ? 'text-rose-400' : 'text-slate-100' },
   ];
 
   return (
@@ -293,7 +294,7 @@ export default function StockPage() {
               <>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-pulse" />
                 <span className="text-emerald-400 uppercase tracking-wider">Live</span>
-                {lastUpdated && <span className="text-slate-500">· updated {lastUpdated}</span>}
+                {lastUpdated && <span className="text-slate-400">· updated {lastUpdated}</span>}
               </>
             )}
           </div>
@@ -303,9 +304,9 @@ export default function StockPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4" data-testid="stock-kpis">
           {kpis.map(kpi => (
             <div key={kpi.label} className="glass-card-sm rounded-2xl p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{kpi.label}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{kpi.label}</p>
               <p className={`text-2xl font-extrabold mt-1 font-mono ${kpi.tone}`}>{loading ? '—' : kpi.value}</p>
-              <p className="text-[11px] text-slate-500 mt-1">{kpi.hint}</p>
+              <p className="text-[11px] text-slate-400 mt-1">{kpi.hint}</p>
             </div>
           ))}
         </div>
@@ -323,7 +324,7 @@ export default function StockPage() {
                 type="button"
                 onClick={() => switchMode('IN')}
                 aria-pressed={mode === 'IN'}
-                className={`py-2.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${mode === 'IN' ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                className={`py-2.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${mode === 'IN' ? 'bg-emerald-700 text-white shadow-md shadow-emerald-500/20' : 'text-slate-400 hover:text-slate-200'}`}
               >
                 ▲ Stock In
               </button>
@@ -350,11 +351,11 @@ export default function StockPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5" aria-label="Stock movement form">
               <div>
-                <label className={labelClass}>Product</label>
+                <label htmlFor="stock-product" className={labelClass}>Product</label>
                 {loading ? (
                   <p className="text-slate-400 py-3 text-sm animate-pulse">Loading products...</p>
                 ) : (
-                  <select
+                  <select id="stock-product"
                     value={selectedProductId}
                     onChange={(e) => setSelectedProductId(e.target.value)}
                     className={inputClass}
@@ -388,8 +389,8 @@ export default function StockPage() {
                   </div>
                 ) : (
                   <div>
-                    <label className={labelClass}>Quantity</label>
-                    <input
+                    <label htmlFor="stock-quantity" className={labelClass}>Quantity</label>
+                    <input id="stock-quantity"
                       type="number"
                       value={quantity > 0 ? quantity : ''}
                       onChange={(e) => setQuantity(Number(e.target.value))}
@@ -403,8 +404,8 @@ export default function StockPage() {
                   </div>
                 )}
                 <div>
-                  <label className={labelClass}>Date</label>
-                  <input
+                  <label htmlFor="stock-date" className={labelClass}>Date</label>
+                  <input id="stock-date"
                     type="date"
                     value={movementDate}
                     max={toIsoDate(new Date())}
@@ -417,8 +418,8 @@ export default function StockPage() {
 
               {mode !== 'COUNT' && (
                 <div>
-                  <label className={labelClass}>Reason</label>
-                  <select
+                  <label htmlFor="stock-reason" className={labelClass}>Reason</label>
+                  <select id="stock-reason"
                     value={movementType}
                     onChange={(e) => setMovementType(e.target.value as MovementType)}
                     className={inputClass}
@@ -431,8 +432,8 @@ export default function StockPage() {
               )}
 
               <div>
-                <label className={labelClass}>Note (optional)</label>
-                <input
+                <label htmlFor="stock-note" className={labelClass}>Note (optional)</label>
+                <input id="stock-note"
                   type="text"
                   value={note}
                   maxLength={255}
@@ -470,7 +471,7 @@ export default function StockPage() {
 
               <div className="pt-1">
                 {selectedProductId === '' ? (
-                  <p className="text-xs font-semibold text-center text-slate-500">
+                  <p className="text-xs font-semibold text-center text-slate-400">
                     Select a product and quantity to submit.
                   </p>
                 ) : (
@@ -538,13 +539,13 @@ export default function StockPage() {
                       >
                         <td className="py-3.5 px-5">
                           <p className="font-semibold text-white">{item.product_name}</p>
-                          <p className="text-slate-500 text-xs">{item.description}</p>
+                          <p className="text-slate-400 text-xs">{item.description}</p>
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono text-sm">
-                          {item.today_in > 0 ? <span className="text-emerald-400 font-bold">+{formatQty(item.today_in)}</span> : <span className="text-slate-600">—</span>}
+                          {item.today_in > 0 ? <span className="text-emerald-400 font-bold">+{formatQty(item.today_in)}</span> : <span className="text-slate-400">—</span>}
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono text-sm">
-                          {item.today_out > 0 ? <span className="text-rose-400 font-bold">−{formatQty(item.today_out)}</span> : <span className="text-slate-600">—</span>}
+                          {item.today_out > 0 ? <span className="text-rose-400 font-bold">−{formatQty(item.today_out)}</span> : <span className="text-slate-400">—</span>}
                         </td>
                         <td className="py-3.5 px-5 text-right font-medium">
                           {getStockBadge(item.quantity, item.reorder_level)}
@@ -563,7 +564,7 @@ export default function StockPage() {
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
             <div>
               <h2 className="text-xl font-bold text-white">Stock Movement Ledger</h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Every stock in and out — sales, returns, write-offs and manual entries. Latest {LEDGER_LIMIT} shown.
               </p>
             </div>
@@ -578,7 +579,7 @@ export default function StockPage() {
                 <option value="OUT">Out only</option>
               </select>
               <input aria-label="From date" type="date" value={ledgerFrom} max={ledgerTo || undefined} onChange={(e) => setLedgerFrom(e.target.value)} className={filterClass} />
-              <span className="text-slate-500 text-xs">to</span>
+              <span className="text-slate-400 text-xs">to</span>
               <input aria-label="To date" type="date" value={ledgerTo} min={ledgerFrom || undefined} onChange={(e) => setLedgerTo(e.target.value)} className={filterClass} />
               {ledgerFiltered && (
                 <button
@@ -608,7 +609,7 @@ export default function StockPage() {
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {loading ? (
-                  <tr><td colSpan={8} className="py-10 text-center text-slate-500 text-sm animate-pulse">Loading movements...</td></tr>
+                  <tr><td colSpan={8} className="py-10 text-center text-slate-400 text-sm animate-pulse">Loading movements...</td></tr>
                 ) : movements.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-12 text-center">
@@ -625,7 +626,7 @@ export default function StockPage() {
                       <tr key={m.movement_id} className={`transition-colors duration-700 ${freshIds.has(m.movement_id) ? 'bg-indigo-500/15' : 'hover:bg-slate-800/40'}`}>
                         <td className="py-3 px-4 whitespace-nowrap">
                           <p className="text-slate-200 font-medium">{formatDate(isoDateFromDb(m.movement_date))}</p>
-                          {m.created_at && <p className="text-[11px] text-slate-500">{timeFormat.format(new Date(m.created_at))}</p>}
+                          {m.created_at && <p className="text-[11px] text-slate-400">{timeFormat.format(new Date(m.created_at))}</p>}
                         </td>
                         <td className="py-3 px-4 font-semibold text-white">{m.product_name}</td>
                         <td className="py-3 px-4">
@@ -635,7 +636,7 @@ export default function StockPage() {
                         </td>
                         <td className="py-3 px-4 text-xs">
                           <p className="text-slate-300 font-mono">{m.reference ?? '—'}</p>
-                          {m.note && <p className="text-slate-500 mt-0.5">{m.note}</p>}
+                          {m.note && <p className="text-slate-400 mt-0.5">{m.note}</p>}
                         </td>
                         <td className="py-3 px-4 text-right font-mono font-bold text-emerald-400">{isIn ? `+${formatQty(m.quantity)}` : ''}</td>
                         <td className="py-3 px-4 text-right font-mono font-bold text-rose-400">{isIn ? '' : `−${formatQty(m.quantity)}`}</td>

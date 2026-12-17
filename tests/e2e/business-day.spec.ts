@@ -14,14 +14,17 @@ const status = (page: Page) => page.getByRole("status");
 const summaryValue = (page: Page, label: string) =>
     page.locator("p", { hasText: new RegExp(`^${label}$`) }).locator("xpath=following-sibling::p[1]");
 
+const invoiceTable = (page: Page) => page.locator("table").filter({ hasText: "Unit Price" });
+const inlineRow = (page: Page) => invoiceTable(page).locator("tbody tr").last();
+const invoiceRows = (page: Page) => invoiceTable(page).locator("tbody tr").filter({ has: page.getByRole("button", { name: "Delete" }) });
+
 async function addInvoiceLine(page: Page, product: string, quantity: number, price: number) {
-    await page.getByRole("button", { name: "Add Invoice Item" }).click();
-    const form = page.locator("form").filter({ has: page.getByRole("button", { name: "Add to Invoice" }) });
-    await selectOptionContaining(form.locator("select"), product);
-    await field(form, "Quantity").fill(String(quantity));
-    await field(form, "Unit Price (Rs.)").fill(String(price));
-    await form.getByRole("button", { name: "Add to Invoice" }).click();
-    await expect(form).toHaveCount(0);
+    const row = inlineRow(page);
+    await selectOptionContaining(row.locator("select"), product);
+    await row.locator('input[type="number"]').first().fill(String(quantity));
+    await row.locator('input[type="number"]').nth(1).fill(String(price));
+    await row.getByRole("button", { name: "+ Add" }).click();
+    await expect(invoiceRows(page).filter({ hasText: product })).toHaveCount(1);
 }
 
 const productId = async (name: string) =>
@@ -63,14 +66,14 @@ test("a full business day, from a new product to the reports, and undone again w
 
     // ── Sales: an invoice for the new customer ────────────────────────────────
     await page.goto("/pages/sales");
-    await expect(page.getByRole("button", { name: "Add Invoice Item" })).toBeEnabled();
+    await expect(page.locator("#customer")).toBeVisible();
     await addInvoiceLine(page, "Kiri Toffee", 10, 50);
     await addInvoiceLine(page, "Watalappan", 2, 150);
     await expect(page.getByText("Rs. 800.00")).toBeVisible();
     await page.locator("input[type=date]").fill(today);
     await page.locator("#customer").selectOption("Ravi Traders");
-    await page.getByRole("button", { name: /Post Invoice/ }).click();
-    await expectAlert(page, "Invoice Posted", "Invoice #7 for Ravi Traders has been saved");
+    await page.getByRole("button", { name: "Save Invoice" }).click();
+    await expectAlert(page, "Invoice Posted Successfully!", "Invoice #7 for Ravi Traders has been saved");
     expect(await stockOf(toffee)).toBe(30);
     expect(await stockOf(1)).toBe(98);
 

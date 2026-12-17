@@ -147,15 +147,15 @@ export default function ProductsReportPage() {
                                                 <VersusCell current={r.revenue} previous={r.prev_revenue} change={r.change} />
                                             </td>
                                             <td className={t.num}>{r.avg_price === null ? '—' : formatAmount(r.avg_price)}</td>
-                                            <td className={t.num}>{r.est_profit === null ? <span className="text-slate-600" title="No unit cost set">—</span> : formatAmount(r.est_profit)}</td>
-                                            <td className={t.num}>{r.est_margin === null ? <span className="text-slate-600">—</span> : <span className={r.est_margin < 0 ? 'text-rose-300' : ''}>{formatPercent(r.est_margin)}</span>}</td>
+                                            <td className={t.num}>{r.est_profit === null ? <span className="text-slate-400" title="No unit cost set">—</span> : formatAmount(r.est_profit)}</td>
+                                            <td className={t.num}>{r.est_margin === null ? <span className="text-slate-400">—</span> : <span className={r.est_margin < 0 ? 'text-rose-300' : ''}>{formatPercent(r.est_margin)}</span>}</td>
                                             <td className={t.num}>{r.on_hand === null ? '—' : formatQty(r.on_hand)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
-                        <p className="mt-3 text-xs text-slate-500">
+                        <p className="mt-3 text-xs text-slate-400">
                             Estimated profit = revenue − units × the product&apos;s current unit cost.
                             {' '}<Link href="/admin/products" className="text-sky-400 hover:underline">Set unit costs on the Products page</Link>.
                             Production costs are also recorded as expenses, so don&apos;t add this to net profit.

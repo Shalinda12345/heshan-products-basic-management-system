@@ -12,14 +12,18 @@ describe("reference data", () => {
         expect(body.map((c: { customer_name: string }) => c.customer_name)).toEqual(["Kamal Stores", "Nimal Bakery", "Sunil Mart"]);
     });
 
-    it("lists products", async () => {
+    it("lists products in the display order", async () => {
         const { status, body } = await get(getProducts, "/api/products");
         expect(status).toBe(200);
         expect(body).toHaveLength(6);
-        expect(body[0]).toEqual({
+        expect(body.find((p: { product_id: number }) => p.product_id === 1)).toEqual({
             product_id: 1, product_name: "Watalappan", description: "Coconut custard pudding",
             unit_price: null, unit_cost: null, reorder_level: null, is_active: true,
         });
+        // None of the seed products are in the configured list, so they fall back to A–Z
+        expect(body.map((p: { product_name: string }) => p.product_name)).toEqual([
+            "Curd Pot", "Ice Cream Tub", "Milk Toffee", "Pudding Cup", "Watalappan", "Yogurt",
+        ]);
     });
 
     it("lists employees (salary picker) wrapped in { success, data }", async () => {

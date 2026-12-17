@@ -209,7 +209,7 @@ function KpiCard({ title, value, prefix, suffix, color, icon, trend, isLoading, 
                     <ChangeIndicator change={change} upIsGood={upIsGood} format={changeFormat} suffix={comparisonLabel} />
                 </p>
             )}
-            {trend && <p style={{ color: '#64748b', fontSize: 12, marginTop: 8 }}>{trend}</p>}
+            {trend && <p style={{ color: '#94a3b8', fontSize: 12, marginTop: 8 }}>{trend}</p>}
         </div>
     );
 }
@@ -226,7 +226,7 @@ function ChartCard({ title, subtitle, children }: { title: string; subtitle?: st
         }}>
             <div style={{ marginBottom: 24 }}>
                 <h2 style={{ color: '#f1f5f9', fontSize: 18, fontWeight: 700, margin: 0 }}>{title}</h2>
-                {subtitle && <p style={{ color: '#64748b', fontSize: 13, margin: '4px 0 0' }}>{subtitle}</p>}
+                {subtitle && <p style={{ color: '#94a3b8', fontSize: 13, margin: '4px 0 0' }}>{subtitle}</p>}
             </div>
             {children}
         </div>
@@ -344,12 +344,12 @@ export default function Home() {
                         <h1 style={{ color: '#f1f5f9', fontSize: 36, fontWeight: 900, margin: 0, letterSpacing: '-0.03em' }}>
                             Business Intelligence
                         </h1>
-                        <p style={{ color: '#475569', fontSize: 15, margin: '6px 0 0' }}>{dateStr}</p>
+                        <p style={{ color: '#94a3b8', fontSize: 15, margin: '6px 0 0' }}>{dateStr}</p>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                         {lastUpdated && (
-                            <span style={{ color: '#475569', fontSize: 13 }}>Updated {lastUpdated}</span>
+                            <span style={{ color: '#94a3b8', fontSize: 13 }}>Updated {lastUpdated}</span>
                         )}
                         <button
                             onClick={() => setRefreshTick(t => t + 1)}
@@ -372,7 +372,7 @@ export default function Home() {
 
                 {/* ═══ Period Selector ═════════════════════════════════════════ */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 40 }}>
-                    <span style={{ color: '#64748b', fontSize: 13, fontWeight: 600, marginRight: 4 }}>TIME PERIOD</span>
+                    <span style={{ color: '#94a3b8', fontSize: 13, fontWeight: 600, marginRight: 4 }}>TIME PERIOD</span>
                     {PERIODS.map(p => (
                         <button
                             key={p.key}
@@ -409,7 +409,7 @@ export default function Home() {
                     {/* Multi-year input */}
                     {period === 'multi' && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, padding: '6px 16px' }}>
-                            <span style={{ color: '#64748b', fontSize: 13, fontWeight: 600 }}>Years:</span>
+                            <span style={{ color: '#94a3b8', fontSize: 13, fontWeight: 600 }}>Years:</span>
                             <button
                                 onClick={() => setYears(y => Math.max(2, y - 1))}
                                 style={{ background: 'rgba(255,255,255,0.08)', border: 'none', color: '#94a3b8', borderRadius: 6, width: 28, height: 28, cursor: 'pointer', fontSize: 16, fontWeight: 700 }}
@@ -449,7 +449,7 @@ export default function Home() {
                                     { label: 'Out of Stock', value: String(stockAlerts.filter(i => stockStatus(i.quantity, i.reorder_level) === 'out').length), color: '#ef4444' },
                                 ].map(tile => (
                                     <div key={tile.label} style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${tile.color}22`, borderRadius: 14, padding: '14px 16px' }}>
-                                        <p style={{ color: '#64748b', fontSize: 11, fontWeight: 700, margin: 0, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{tile.label}</p>
+                                        <p style={{ color: '#94a3b8', fontSize: 11, fontWeight: 700, margin: 0, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{tile.label}</p>
                                         <p style={{ color: tile.color, fontSize: 22, fontWeight: 800, margin: '4px 0 0', fontFamily: 'monospace' }}>{stock ? tile.value : '—'}</p>
                                     </div>
                                 ))}
@@ -499,8 +499,8 @@ export default function Home() {
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                                    <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={{ stroke: 'rgba(255,255,255,0.06)' }} tickLine={false} interval="preserveStartEnd" />
-                                    <YAxis tickFormatter={(v) => `${fmt(v)}`} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
+                                    <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={{ stroke: 'rgba(255,255,255,0.06)' }} tickLine={false} interval="preserveStartEnd" />
+                                    <YAxis tickFormatter={(v) => `${fmt(v)}`} tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
                                     <Tooltip content={<CustomTooltip />} />
                                     <Area type="monotone" dataKey="profit" name="Net Profit" stroke={hasNegative ? '#f97316' : '#10b981'} strokeWidth={2.5} fill={hasNegative ? 'url(#lossGrad)' : 'url(#profitGrad)'} dot={false} activeDot={{ r: 5, fill: hasNegative ? '#f97316' : '#10b981' }} />
                                 </AreaChart>
@@ -517,8 +517,8 @@ export default function Home() {
                             <ResponsiveContainer width="100%" height={260}>
                                 <BarChart data={chartData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }} barCategoryGap="30%">
                                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                                    <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                                    <YAxis tickFormatter={fmt} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} width={60} />
+                                    <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+                                    <YAxis tickFormatter={fmt} tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} width={60} />
                                     <Tooltip content={<CustomTooltip />} />
                                     <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 12, fontSize: 13, color: '#94a3b8' }} />
                                     <Bar dataKey="sales"    name="Sales"    fill="#3b82f6" radius={[6,6,0,0]} maxBarSize={24} />
@@ -577,8 +577,8 @@ export default function Home() {
                             <ResponsiveContainer width="100%" height={280}>
                                 <LineChart data={chartData} margin={{ top: 5, right: 20, left: 10, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                                    <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                                    <YAxis tickFormatter={fmt} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
+                                    <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+                                    <YAxis tickFormatter={fmt} tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
                                     <Tooltip content={<CustomTooltip />} />
                                     <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop: 14, fontSize: 13, color: '#94a3b8' }} />
                                     <Line type="monotone" dataKey="sales"    name="Sales"    stroke="#3b82f6" strokeWidth={2} dot={false} activeDot={{ r: 5 }} />
@@ -621,7 +621,7 @@ export default function Home() {
                                                                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                                                                 width: 28, height: 28, borderRadius: '50%',
                                                                 background: i === 0 ? 'rgba(251,191,36,0.2)' : i === 1 ? 'rgba(148,163,184,0.15)' : i === 2 ? 'rgba(180,120,80,0.15)' : 'rgba(255,255,255,0.06)',
-                                                                color: i === 0 ? '#fbbf24' : i === 1 ? '#94a3b8' : i === 2 ? '#b47250' : '#475569',
+                                                                color: i === 0 ? '#fbbf24' : i === 1 ? '#94a3b8' : i === 2 ? '#b47250' : '#94a3b8',
                                                                 fontSize: 12, fontWeight: 700,
                                                             }}>{i + 1}</span>
                                                         </td>
@@ -631,7 +631,7 @@ export default function Home() {
                                                         <td style={{ ...tdStyle, textAlign: 'right', color: '#3b82f6', fontWeight: 700, fontFamily: 'monospace' }}>
                                                             {formatAmount(c.total)}
                                                         </td>
-                                                        <td style={{ ...tdStyle, textAlign: 'right', color: '#64748b', fontSize: 13 }}>
+                                                        <td style={{ ...tdStyle, textAlign: 'right', color: '#94a3b8', fontSize: 13 }}>
                                                             {share.toFixed(1)}%
                                                         </td>
                                                         <td style={{ ...tdStyle, width: 140 }}>
@@ -676,7 +676,7 @@ export default function Home() {
                                 }}>
                                     <span style={{ fontSize: 24 }}>{item.icon}</span>
                                     <div>
-                                        <p style={{ color: '#64748b', fontSize: 12, fontWeight: 600, margin: 0, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{item.label}</p>
+                                        <p style={{ color: '#94a3b8', fontSize: 12, fontWeight: 600, margin: 0, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{item.label}</p>
                                         <p style={{ color: item.color, fontSize: 20, fontWeight: 800, margin: '4px 0 0', letterSpacing: '-0.02em' }}>{item.value}</p>
                                     </div>
                                 </div>
@@ -704,7 +704,7 @@ export default function Home() {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const thStyle: React.CSSProperties = {
-    color: '#475569', fontSize: 12, fontWeight: 700, textTransform: 'uppercase' as const,
+    color: '#94a3b8', fontSize: 12, fontWeight: 700, textTransform: 'uppercase' as const,
     letterSpacing: '0.08em', padding: '0 16px 14px', textAlign: 'left', whiteSpace: 'nowrap',
 };
 const tdStyle: React.CSSProperties = {
@@ -724,8 +724,8 @@ function TrendChart({ data, dataKey, name, color }: { data: ChartPoint[]; dataKe
                     </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="label" tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
-                <YAxis tickFormatter={fmt} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} width={60} />
+                <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} interval="preserveStartEnd" />
+                <YAxis tickFormatter={fmt} tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} width={60} />
                 <Tooltip content={<CustomTooltip />} />
                 <Area type="monotone" dataKey={dataKey} name={name} stroke={color} strokeWidth={2.5} fill={`url(#${gradientId})`} dot={false} activeDot={{ r: 5, fill: color }} />
             </AreaChart>
@@ -749,7 +749,7 @@ function EmptyState({ message, icon = '📭' }: { message: string; icon?: string
     return (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 180, gap: 12 }}>
             <span style={{ fontSize: 40 }}>{icon}</span>
-            <p style={{ color: '#475569', fontSize: 14, fontWeight: 500 }}>{message}</p>
+            <p style={{ color: '#94a3b8', fontSize: 14, fontWeight: 500 }}>{message}</p>
         </div>
     );
 }

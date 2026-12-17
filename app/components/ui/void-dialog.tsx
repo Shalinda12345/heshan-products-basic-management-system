@@ -56,7 +56,7 @@ export default function VoidDialog({ open, title, url, effect, onClose, onVoided
         >
             <form id="void-form" onSubmit={submit} className="space-y-4">
                 <div className="text-sm text-slate-300">{effect}</div>
-                <p className="text-xs text-slate-500">Voided records stay on file, marked void, and the reason is kept in the activity log. This can&apos;t be undone.</p>
+                <p className="text-xs text-slate-400">Voided records stay on file, marked void, and the reason is kept in the activity log. This can&apos;t be undone.</p>
                 {error && <Notice tone="error">{error}</Notice>}
                 <Field label="Reason">
                     {(id) => <input id={id} className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={255} placeholder="e.g. Entered twice by mistake" />}
