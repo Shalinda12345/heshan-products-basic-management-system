@@ -63,4 +63,14 @@ describe("sortActiveFirst", () => {
         sortActiveFirst(rows);
         expect(names(rows)).toEqual(["B", "A"]);
     });
+
+    it("moves active products ahead of inactive ones that came first, keeping each group's order", () => {
+        const rows = [
+            { product_name: "Old 1", is_active: false },
+            { product_name: "New 1", is_active: true },
+            { product_name: "Old 2", is_active: false },
+            { product_name: "New 2", is_active: true },
+        ];
+        expect(names(sortActiveFirst(rows))).toEqual(["New 1", "New 2", "Old 1", "Old 2"]);
+    });
 });
