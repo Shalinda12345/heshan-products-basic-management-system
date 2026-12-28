@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import type { Role } from "@/app/lib/permissions";
 import { BACKGROUND_REQUEST_HEADER } from "@/app/lib/background-request";
-import { createSessionToken, readSessionToken, shouldRenewSession } from "@/app/lib/session";
+import { PASSWORD_CHANGE_REQUIRED_MESSAGE, createSessionToken, readSessionToken, shouldRenewSession } from "@/app/lib/session";
 import { config, proxy } from "@/proxy";
 
 async function run(path: string, token?: string, init: { method?: string; headers?: Record<string, string> } = {}) {
@@ -166,6 +166,53 @@ describe("proxy: cross-site requests", () => {
     it("does not block reads", async () => {
         const response = await run("/api/stock", await tokenFor("admin"), { headers: { origin: "https://evil.example" } });
         expect(passedThrough(response)).toBe(true);
+    });
+
+    it.each(["PUT", "PATCH", "DELETE"])("blocks a %s to the API from another site, saying why", async (method) => {
+        const response = await run("/api/products/1", await tokenFor("admin"), { method, headers: { origin: "https://evil.example" } });
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual({ error: "Cross-site request blocked." });
+    });
+
+    it.each(["HEAD", "OPTIONS"])("does not block a cross-site %s, which cannot change anything", async (method) => {
+        const response = await run("/api/stock", await tokenFor("admin"), { method, headers: { origin: "https://evil.example" } });
+        expect(response.status).not.toBe(403);
+    });
+
+    it.each(["null", "not a url"])("blocks a write whose Origin is %j", async (origin) => {
+        const response = await run("/api/stock", await tokenFor("admin"), { method: "POST", headers: { origin } });
+        expect(response.status).toBe(403);
+    });
+
+    it("compares with the first forwarded host, ignoring spaces around it", async () => {
+        const response = await run("/api/stock", await tokenFor("admin"), {
+            method: "POST",
+            headers: { origin: "https://shop.example.com", "x-forwarded-host": " shop.example.com , internal-lb:8080", host: "127.0.0.1:3000" },
+        });
+        expect(passedThrough(response)).toBe(true);
+    });
+
+    it("blocks another site even behind a reverse proxy", async () => {
+        const response = await run("/api/stock", await tokenFor("admin"), {
+            method: "POST",
+            headers: { origin: "https://evil.example", "x-forwarded-host": "shop.example.com", host: "127.0.0.1:3000" },
+        });
+        expect(response.status).toBe(403);
+    });
+
+    // Browsers send Origin on every cross-site write, and the SameSite=Lax session cookie isn't sent on them anyway
+    it("lets through a write without an Origin header (non-browser clients)", async () => {
+        const response = await run("/api/stock", await tokenFor("admin"), { method: "POST" });
+        expect(passedThrough(response)).toBe(true);
+    });
+});
+
+describe("proxy: pending password change (API)", () => {
+    it("explains why an API call is refused", async () => {
+        const token = await tokenFor("staff", { mustChangePassword: true });
+        const response = await run("/api/stock", token);
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual({ error: PASSWORD_CHANGE_REQUIRED_MESSAGE });
     });
 });
 
